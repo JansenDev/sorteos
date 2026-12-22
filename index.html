@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sorteos · ruleta, dados, moneda y más</title>
+    <meta name="description" content="Ruleta de nombres, dados, cara o sello, número al azar, tómbola de ganadores, equipos y ruleta de retos. Gratis, sin anuncios y con azar justo." />
+    <meta name="theme-color" content="#f5f3fc" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sorteos · ruleta, dados, moneda y más" />
+    <meta property="og:description" content="Gira una ruleta con nombres, lanza dados, cara o sello, saca ganadores y arma equipos. Gratis y sin anuncios." />
+    <meta property="og:image" content="https://jansendev.github.io/sorteos/og.png" />
+    <meta property="og:url" content="https://jansendev.github.io/sorteos/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('sorteos.tema'))
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>Para usar Sorteos activa JavaScript en tu navegador.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+# Sorteos
+
+Web para hacer sorteos y dinámicas al azar, en español, gratis y sin anuncios.
+
+**Web:** https://jansendev.github.io/sorteos/
+
+| | Qué hace |
+|---|---|
+| 🎡 **Ruleta** | Escribe nombres u opciones, uno por línea, y gira. Puede quitar lo que salga para sacar varios seguidos, y tiene pantalla completa. |
+| 🎲 **Dados** | De 1 a 12 dados de 4, 6, 8, 10, 12 o 20 caras, con suma total. Toca un dado para guardarlo y volver a lanzar solo los demás. |
+| 🪙 **Moneda** | Cara o sello con conteo y rachas. Los dos lados se pueden renombrar (Sí / No, Yo / Tú…). |
+| 🔢 **Número** | Uno o varios números entre un mínimo y un máximo, con o sin repetir y ordenados. |
+| 🎟️ **Tómbola** | Ganadores y suplentes sin repetir, con suspenso. Opción de boletos (quien aparece más veces tiene más oportunidades). Copia el resultado o guárdalo como imagen 1080 × 1350. |
+| 👥 **Equipos** | Reparte en equipos parejos (por número de equipos o por personas por equipo), con capitán, o sortea el orden de los turnos. |
+| 🔥 **Retos** | Ruleta con listas listas para jugar (fiesta, castigos, preguntas, verdad o reto) o tus propios retos, y sortea también a quién le toca. |
+
+Además:
+
+- **Azar justo:** todo sale de `crypto.getRandomValues`, con descarte para que ningún resultado tenga más probabilidad. La ruleta elige el ganador antes de girar y la animación solo lo muestra.
+- **Compartir:** el botón «Compartir» crea un enlace con la lista dentro, para que otro abra la misma ruleta o sorteo.
+- **Historial** de cada herramienta, **tema claro y oscuro**, **sonidos** (sintetizados, sin archivos) y **confeti**.
+- **Sin internet:** se puede instalar como app (PWA) y funciona sin conexión.
+- **Privado:** las listas se guardan solo en el navegador (`localStorage`); no hay servidor.
+- Teclado: la barra espaciadora o Enter hacen la acción principal (girar, lanzar…).
+
+## Tecnología
+
+Vite + TypeScript sin framework. La ruleta se dibuja en Canvas; los dados y la moneda son CSS 3D; las animaciones usan la Web Animations API. El service worker (`sw.js`) lo genera un plugin de `vite.config.ts` con la lista de archivos de cada versión.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/sorteos/
+npm test         # pruebas de la lógica (Vitest)
+npm run build    # dist/
+```
+
+## Publicación
+
+Cada push a `main` corre las pruebas, compila y publica en GitHub Pages (`.github/workflows/publicar.yml`).
