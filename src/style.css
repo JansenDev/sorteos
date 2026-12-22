@@ -1531,6 +1531,69 @@ main {
   margin: 0;
 }
 
+/* Tarjeta de la app para Android, al inicio del pie. */
+.app-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 12px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--card)), color-mix(in srgb, var(--accent-2) 10%, var(--card)));
+  color: var(--text);
+}
+
+.app-card-icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  font-size: 1.6rem;
+}
+
+.app-card-text {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.app-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.app-card p {
+  font-size: 0.9rem;
+}
+
+.footer .app-card-note {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.app-card .btn {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .app-card {
+    flex-wrap: wrap;
+  }
+
+  .app-card-text {
+    flex-basis: calc(100% - 68px);
+  }
+
+  .app-card .btn {
+    width: 100%;
+  }
+}
+
 @media (max-width: 560px) {
   main {
     padding-top: 16px;

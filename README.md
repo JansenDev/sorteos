@@ -37,3 +37,11 @@ npm run build    # dist/
 ## Publicación
 
 Cada push a `main` corre las pruebas, compila y publica en GitHub Pages (`.github/workflows/publicar.yml`).
+
+## App para Android
+
+La app nativa (Kotlin + Jetpack Compose) vive en su propio repo privado, `JansenDev/sorteos-app`. Su pipeline «Publicar versión» sube cada APK firmado a los releases de **este** repo, y la web lo enlaza siempre en su última versión:
+
+https://github.com/JansenDev/sorteos/releases/latest/download/Sorteos.apk
+
+La web muestra la tarjeta «App para Android» en el pie y, en celulares Android, un botón «📲 App» en la cabecera (en vez de «Instalar»). No está en Play Store.

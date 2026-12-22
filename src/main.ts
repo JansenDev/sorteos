@@ -23,6 +23,25 @@ let theme: Theme = load<Theme | null>('tema', null) ?? (matchMedia('(prefers-col
 const themeBtn = h('button', { type: 'button', class: 'icon-btn', onclick: () => ((theme = theme === 'dark' ? 'light' : 'dark'), save('tema', theme), applyTheme()) })
 const soundBtn = h('button', { type: 'button', class: 'icon-btn', onclick: () => (setSound(!isSoundOn()), paintSound()) })
 const installBtn = h('button', { type: 'button', class: 'btn btn-sm install', hidden: true }, '⬇️ Instalar')
+
+// App nativa para Android: el APK firmado del último release de GitHub (no está en Play Store).
+const APK_URL = 'https://github.com/JansenDev/sorteos/releases/latest/download/Sorteos.apk'
+const isAndroid = /Android/i.test(navigator.userAgent)
+const isStandalone = matchMedia('(display-mode: standalone)').matches
+const appBtn = h('a', { class: 'btn btn-sm app-link', href: APK_URL, hidden: !isAndroid || isStandalone, title: 'Descargar la app para Android' }, '📲 App')
+const appCard = h(
+  'section',
+  { class: 'app-card', 'aria-labelledby': 'app-titulo' },
+  h('div', { class: 'app-card-icon', 'aria-hidden': 'true' }, '📲'),
+  h(
+    'div',
+    { class: 'app-card-text' },
+    h('h2', { id: 'app-titulo' }, 'App para Android'),
+    h('p', null, 'Las mismas 7 herramientas en una app nativa: funciona sin internet, vibra con cada resultado y guarda tus listas en el celular. Gratis y sin anuncios.'),
+    h('p', { class: 'app-card-note' }, 'Se descarga como APK firmado (Android 8 o superior). Al abrirlo, Android te pedirá permitir instalar apps desde tu navegador. No está en Play Store.'),
+  ),
+  h('a', { class: 'btn btn-primary', href: APK_URL }, '⬇️ Descargar APK'),
+)
 const nav = h(
   'nav',
   { class: 'nav', 'aria-label': 'Tipos de sorteo' },
@@ -34,13 +53,14 @@ document.getElementById('app')!.append(
   h(
     'header',
     { class: 'topbar' },
-    h('div', { class: 'topbar-inner' }, h('a', { class: 'brand', href: '#/ruleta' }, svg(LOGO), 'Sorteos'), installBtn, soundBtn, themeBtn),
+    h('div', { class: 'topbar-inner' }, h('a', { class: 'brand', href: '#/ruleta' }, svg(LOGO), 'Sorteos'), appBtn, installBtn, soundBtn, themeBtn),
     nav,
   ),
   main,
   h(
     'footer',
     { class: 'footer' },
+    appCard,
     h('p', null, '🔒 Azar justo: cada resultado sale del generador criptográfico de tu navegador, el mismo que se usa para crear contraseñas.'),
     h('p', null, '📱 Tus listas se guardan solo en este dispositivo: nada se envía a ningún servidor. Funciona sin internet y se puede instalar como app.'),
   ),
@@ -94,7 +114,8 @@ let installPrompt: (Event & { prompt(): Promise<void> }) | null = null
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   installPrompt = e as typeof installPrompt
-  installBtn.hidden = false
+  // En Android se ofrece la app nativa en lugar de instalar la web.
+  installBtn.hidden = isAndroid
 })
 installBtn.addEventListener('click', async () => {
   await installPrompt?.prompt()
