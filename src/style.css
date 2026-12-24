@@ -1576,8 +1576,10 @@ main {
   font-size: 0.82rem;
 }
 
-.app-card .btn {
+.app-card-actions {
   flex: none;
+  display: grid;
+  gap: 8px;
 }
 
 @media (max-width: 640px) {
@@ -1589,8 +1591,25 @@ main {
     flex-basis: calc(100% - 68px);
   }
 
-  .app-card .btn {
+  .app-card-actions {
     width: 100%;
+  }
+}
+
+/* Con los dos botones de instalar no cabe el nombre: queda el logo. */
+@media (max-width: 480px) {
+  .topbar-inner {
+    gap: 7px;
+  }
+
+  .topbar-inner .btn-sm {
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-size: 0;
+    gap: 0;
   }
 }
 

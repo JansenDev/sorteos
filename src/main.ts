@@ -1,6 +1,6 @@
 import './style.css'
 import { h, svg } from './ui/dom'
-import { isDialogOpen } from './ui/dialog'
+import { isDialogOpen, showResult } from './ui/dialog'
 import { isSoundOn, setSound } from './ui/sound'
 import { clearConfetti } from './ui/confetti'
 import { load, save } from './lib/storage'
@@ -22,7 +22,6 @@ let theme: Theme = load<Theme | null>('tema', null) ?? (matchMedia('(prefers-col
 
 const themeBtn = h('button', { type: 'button', class: 'icon-btn', onclick: () => ((theme = theme === 'dark' ? 'light' : 'dark'), save('tema', theme), applyTheme()) })
 const soundBtn = h('button', { type: 'button', class: 'icon-btn', onclick: () => (setSound(!isSoundOn()), paintSound()) })
-const installBtn = h('button', { type: 'button', class: 'btn btn-sm install', hidden: true }, '⬇️ Instalar')
 
 // App nativa para Android: el APK firmado del último release de GitHub (no está en Play Store).
 const APK_URL = 'https://github.com/JansenDev/sorteos/releases/latest/download/Sorteos.apk'
@@ -31,6 +30,9 @@ const isAndroid = /Android/i.test(navigator.userAgent)
 const isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 const isStandalone = matchMedia('(display-mode: standalone)').matches
 const appBtn = h('a', { class: 'btn btn-sm app-link', href: APK_URL, hidden: isApple || isStandalone, title: 'Descargar la app para Android (APK)' }, '📲 APK')
+// La web también se instala como app (PWA), sin APK. Se oculta si ya se abrió instalada.
+const installBtn = h('button', { type: 'button', class: 'btn btn-sm install', hidden: isStandalone, title: 'Instalar la app web', onclick: () => void installWeb() }, '⬇️ Instalar')
+const installCardBtn = h('button', { type: 'button', class: 'btn', hidden: isStandalone, onclick: () => void installWeb() }, '⬇️ Instalar app web')
 const appCard = h(
   'section',
   { class: 'app-card', 'aria-labelledby': 'app-titulo' },
@@ -38,11 +40,11 @@ const appCard = h(
   h(
     'div',
     { class: 'app-card-text' },
-    h('h2', { id: 'app-titulo' }, 'App para Android'),
-    h('p', null, 'Las mismas 7 herramientas en una app nativa: funciona sin internet, vibra con cada resultado y guarda tus listas en el celular. Gratis y sin anuncios.'),
-    h('p', { class: 'app-card-note' }, 'Se descarga como APK firmado (Android 8 o superior). Al abrirlo, Android te pedirá permitir instalar apps desde tu navegador. No está en Play Store.'),
+    h('h2', { id: 'app-titulo' }, 'Lleva Sorteos en tu celular o computadora'),
+    h('p', null, 'La app web se instala desde el navegador en cualquier equipo. El APK es la app nativa para Android y vibra con cada resultado. Las dos funcionan sin internet, gratis y sin anuncios.'),
+    h('p', { class: 'app-card-note' }, 'El APK va firmado y necesita Android 8 o superior. Al abrirlo, Android te pedirá permitir instalar apps desde tu navegador. No está en Play Store.'),
   ),
-  h('a', { class: 'btn btn-primary', href: APK_URL }, '⬇️ Descargar APK'),
+  h('div', { class: 'app-card-actions' }, installCardBtn, h('a', { class: 'btn btn-primary', href: APK_URL }, '📲 Descargar APK')),
 )
 const nav = h(
   'nav',
@@ -112,18 +114,36 @@ document.addEventListener('keydown', (e) => {
   current.primary()
 })
 
-let installPrompt: (Event & { prompt(): Promise<void> }) | null = null
+let installPrompt: (Event & { prompt(): Promise<unknown> }) | null = null
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   installPrompt = e as typeof installPrompt
-  // En Android se ofrece la app nativa en lugar de instalar la web.
-  installBtn.hidden = isAndroid
 })
-installBtn.addEventListener('click', async () => {
-  await installPrompt?.prompt()
+window.addEventListener('appinstalled', () => {
   installPrompt = null
-  installBtn.hidden = true
+  installBtn.hidden = installCardBtn.hidden = true
 })
+
+/** Abre la instalación del navegador o, si no la ofrece, explica cómo hacerlo a mano. */
+async function installWeb(): Promise<void> {
+  if (installPrompt) {
+    const prompt = installPrompt
+    installPrompt = null
+    await prompt.prompt()
+    return
+  }
+  const ua = navigator.userAgent
+  const detail = isApple
+    ? 'Toca Compartir y elige «Agregar a inicio».'
+    : isAndroid
+      ? 'Abre el menú del navegador (⋮) y elige «Instalar app» o «Agregar a pantalla principal». Si ya la instalaste, búscala entre tus apps.'
+      : /Firefox/i.test(ua)
+        ? 'Si Firefox no te da la opción de instalar, abre esta página en Chrome o Edge y pulsa «Instalar».'
+        : /Macintosh/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua)
+          ? 'En Safari, abre el menú Archivo y elige «Agregar al Dock».'
+          : 'Busca el ícono de instalar en la barra de direcciones o la opción «Instalar» en el menú del navegador. Si ya la instalaste, ábrela desde tus aplicaciones.'
+  showResult({ emoji: '⬇️', kicker: 'App web', title: 'Instalar Sorteos', detail, actions: [{ label: 'Entendido', primary: true }] })
+}
 
 applyTheme()
 paintSound()
