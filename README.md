@@ -44,4 +44,4 @@ La app nativa (Kotlin + Jetpack Compose) vive en su propio repo privado, `Jansen
 
 https://github.com/JansenDev/sorteos/releases/latest/download/Sorteos.apk
 
-La web muestra la tarjeta «App para Android» en el pie y, en celulares Android, un botón «📲 App» en la cabecera (en vez de «Instalar»). No está en Play Store.
+La web muestra la tarjeta «App para Android» en el pie y un botón «📲 APK» en la cabecera (salvo en iPhone y iPad; en Android reemplaza a «Instalar»). No está en Play Store.

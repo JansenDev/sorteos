@@ -27,8 +27,10 @@ const installBtn = h('button', { type: 'button', class: 'btn btn-sm install', hi
 // App nativa para Android: el APK firmado del último release de GitHub (no está en Play Store).
 const APK_URL = 'https://github.com/JansenDev/sorteos/releases/latest/download/Sorteos.apk'
 const isAndroid = /Android/i.test(navigator.userAgent)
+// iPadOS se presenta como Mac, pero con pantalla táctil.
+const isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 const isStandalone = matchMedia('(display-mode: standalone)').matches
-const appBtn = h('a', { class: 'btn btn-sm app-link', href: APK_URL, hidden: !isAndroid || isStandalone, title: 'Descargar la app para Android' }, '📲 App')
+const appBtn = h('a', { class: 'btn btn-sm app-link', href: APK_URL, hidden: isApple || isStandalone, title: 'Descargar la app para Android (APK)' }, '📲 APK')
 const appCard = h(
   'section',
   { class: 'app-card', 'aria-labelledby': 'app-titulo' },
