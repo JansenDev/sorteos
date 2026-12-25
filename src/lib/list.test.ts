@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nameKey, parseLines, sortNames, uniqueNames } from './list'
+import { nameKey, parseLines, restoreNames, sortNames, uniqueNames } from './list'
 
 describe('parseLines', () => {
   it('un elemento por línea, con los espacios de adentro', () => {
@@ -15,6 +15,14 @@ describe('uniqueNames', () => {
   it('quita repetidos sin importar mayúsculas ni espacios de más', () => {
     expect(uniqueNames(['Ana', 'ana', 'Juan  Pérez', 'juan pérez', 'Luis'])).toEqual(['Ana', 'Juan  Pérez', 'Luis'])
     expect(nameKey('  JUAN   Pérez ')).toBe('juan pérez')
+  })
+})
+
+describe('restoreNames', () => {
+  it('devuelve a todos sin duplicar a quien se volvió a escribir', () => {
+    expect(restoreNames(['Luis'], ['Ana', 'María'])).toEqual(['Luis', 'Ana', 'María'])
+    expect(restoreNames(['ana'], ['Ana', 'Leo', 'Leo'])).toEqual(['ana', 'Leo', 'Leo'])
+    expect(restoreNames([], ['Ana'])).toEqual(['Ana'])
   })
 })
 

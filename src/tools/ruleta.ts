@@ -10,6 +10,7 @@ export const ruleta: Tool = {
   mount: (root, params) =>
     mountWheelTool(root, params, {
       route: 'ruleta',
+      letters: true,
       defaults: ['Ana', 'Luis', 'María', 'Carlos', 'Sofía', 'Diego', 'Valeria', 'Jorge'],
       label: 'Nombres u opciones',
       placeholder: 'Ana\nLuis\nMaría\n…',

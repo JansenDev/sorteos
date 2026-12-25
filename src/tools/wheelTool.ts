@@ -2,14 +2,15 @@ import { h } from '../ui/dom'
 import { Wheel } from '../ui/wheel'
 import { listEditor } from '../ui/listEditor'
 import { History } from '../ui/history'
-import { chip, segmented, toggle } from '../ui/controls'
+import { chip, labeled, segmented, toggle } from '../ui/controls'
 import { showResult } from '../ui/dialog'
 import { confetti } from '../ui/confetti'
 import { fanfare, tick } from '../ui/sound'
 import { toast } from '../ui/toast'
 import { reducedMotion } from '../ui/motion'
 import { load, save } from '../lib/storage'
-import { parseLines, nameKey } from '../lib/list'
+import { parseLines, nameKey, restoreNames } from '../lib/list'
+import { ALPHABET, letterRange } from '../lib/letters'
 import { pick, randomFloat, randomInt } from '../lib/random'
 import type { ToolHandle } from './types'
 
@@ -30,6 +31,8 @@ export interface WheelToolConfig {
   removeLabel: string
   autoRemoveLabel: string
   packs?: readonly Pack[]
+  /** Tarjeta para rellenar la lista con letras de la A a la Z. */
+  letters?: boolean
   /** Lista opcional de jugadores: también se sortea a quién le toca. */
   players?: boolean
 }
@@ -55,6 +58,35 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   const stage = h('section', { class: 'card stage' }, h('div', { class: 'stage-tools' }, fullBtn), wheel.el, spinBtn, last)
   fullBtn.hidden = !document.fullscreenEnabled
 
+  // Quienes ya salieron y se quitaron: se guardan para poder repetir el sorteo sin escribirlos otra vez.
+  let out = load<string[]>(`${cfg.route}.salieron`, [])
+  if (!Array.isArray(out)) out = []
+  const outCount = h('h2', null)
+  const outNames = h('p', { class: 'hint' })
+  const outCard = h(
+    'section',
+    { class: 'card stack' },
+    outCount,
+    outNames,
+    h('button', { type: 'button', class: 'btn btn-primary', onclick: () => restore() }, '↩️ Volver a poner a todos'),
+    h('button', { type: 'button', class: 'btn btn-sm', onclick: () => !wheel.spinning && setOut([]) }, 'Olvidar esta lista'),
+  )
+  function setOut(list: string[]) {
+    out = list
+    save(`${cfg.route}.salieron`, out)
+    outCard.hidden = !out.length
+    outCount.textContent = `✅ Ya salieron (${out.length})`
+    outNames.textContent = out.join(', ')
+  }
+  function restore() {
+    if (wheel.spinning || !out.length) return
+    editor.setItems(restoreNames(editor.items(), out))
+    setOut([])
+    last.textContent = 'Lista completa otra vez. ¡Listo para girar!'
+    toast(`Lista completa: ${editor.items().length} ${cfg.noun[1]}`)
+  }
+  setOut(out)
+
   const packChips: HTMLButtonElement[] = []
   const editor = listEditor({
     route: cfg.route,
@@ -64,17 +96,19 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
     defaults: cfg.defaults,
     noun: cfg.noun,
     params,
+    onReplace: () => setOut([]),
     onChange: (items) => {
       wheel.setItems(items)
       markPack(items)
     },
   })
 
-  const side = h('div', { class: 'side' })
+  const side = h('div', { class: 'side' }, outCard)
   if (cfg.packs) {
-    cfg.packs.forEach((p) => packChips.push(chip(p.name, () => editor.setItems(p.items))))
+    cfg.packs.forEach((p) => packChips.push(chip(p.name, () => (editor.setItems(p.items), setOut([])))))
     side.append(h('section', { class: 'card' }, h('h2', null, '📦 Listas listas para jugar'), h('div', { class: 'chips' }, packChips)))
   }
+  if (cfg.letters) side.append(lettersCard())
   side.append(editor.el)
 
   let playersBox: HTMLTextAreaElement | null = null
@@ -124,6 +158,38 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   wheel.setItems(editor.items())
   markPack(editor.items())
 
+  function lettersCard() {
+    const select = (value: string) => {
+      const el = h('select', { onchange: refresh }, ALPHABET.map((l) => h('option', { value: l }, l)))
+      el.value = value
+      return el
+    }
+    const fill = h('button', { type: 'button', class: 'btn', onclick: () => {
+      if (wheel.spinning) return
+      const previous = editor.items()
+      const letters = letterRange(from.value, to.value)
+      const previousOut = out
+      editor.setItems(letters)
+      setOut([])
+      toast(`Lista rellenada con ${letters.length} letra${letters.length === 1 ? '' : 's'}`, { label: 'Deshacer', onClick: () => !wheel.spinning && (editor.setItems(previous), setOut(previousOut)) })
+    } })
+    const from = select('A')
+    const to = select('Z')
+    function refresh() {
+      const n = letterRange(from.value, to.value).length
+      fill.textContent = `Rellenar con ${n} letra${n === 1 ? '' : 's'}`
+    }
+    refresh()
+    return h(
+      'section',
+      { class: 'card stack' },
+      h('h2', null, '🔠 Rellenar con letras'),
+      h('p', { class: 'hint' }, 'Pone una letra por línea, con la Ñ incluida. Reemplaza la lista que tengas.'),
+      h('div', { class: 'row' }, labeled('Desde', from), labeled('Hasta', to)),
+      fill,
+    )
+  }
+
   function markPack(items: string[]) {
     if (!cfg.packs) return
     const key = items.map(nameKey).join('\n')
@@ -138,6 +204,10 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   async function spin() {
     if (wheel.spinning) return
     const items = editor.items()
+    if (items.length < 2 && out.length) {
+      toast('Ya salieron casi todos', { label: 'Volver a poner a todos', onClick: restore })
+      return
+    }
     if (items.length < 2) {
       toast(items.length ? 'Agrega al menos otra opción para girar' : 'Escribe las opciones, una por línea')
       editor.focus()
@@ -165,13 +235,17 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
     fanfare()
     confetti()
 
-    const remove = () => editor.removeOne(winner)
-    const again = { label: 'Girar otra vez', primary: true, onClick: () => void spin() }
+    const remove = () => setOut([...out, ...editor.removeName(winner)])
+    const rest = items.filter((name) => nameKey(name) !== nameKey(winner))
+    const finished = settings.autoRemove && rest.length < 2
+    const again = finished
+      ? { label: '↩️ Volver a poner a todos', primary: true, onClick: restore }
+      : { label: 'Girar otra vez', primary: true, onClick: () => void spin() }
     showResult({
       emoji: cfg.emoji,
       kicker: player ? `Le toca a ${player}` : cfg.kicker,
       title: winner,
-      detail: `Salió entre ${items.length} ${cfg.noun[1]}`,
+      detail: finished && rest.length ? `Ya solo queda: ${rest[0]}` : `Salió entre ${items.length} ${cfg.noun[1]}`,
       actions: settings.autoRemove ? [{ label: 'Cerrar' }, again] : [{ label: cfg.removeLabel, onClick: remove }, again],
       onClose: settings.autoRemove ? remove : undefined,
     })

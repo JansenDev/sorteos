@@ -3,7 +3,7 @@ import { toast } from './toast'
 import { copyText } from './clipboard'
 import { coarsePointer } from './motion'
 import { load, save } from '../lib/storage'
-import { parseLines, sortNames, uniqueNames } from '../lib/list'
+import { nameKey, parseLines, sortNames, uniqueNames } from '../lib/list'
 import { shuffle } from '../lib/random'
 import { decodeList, shareUrl } from '../lib/share'
 
@@ -17,13 +17,16 @@ export interface ListEditorOptions {
   noun: [string, string]
   params?: URLSearchParams
   onChange?: (items: string[]) => void
+  /** Al vaciar la lista o cargar otra desde un enlace. */
+  onReplace?: () => void
 }
 
 export interface ListEditor {
   el: HTMLElement
   items(): string[]
   setItems(items: readonly string[]): void
-  removeOne(item: string): void
+  /** Quita todas las líneas de ese nombre y las devuelve. */
+  removeName(item: string): string[]
   setLocked(locked: boolean): void
   focus(): void
 }
@@ -73,7 +76,7 @@ export function listEditor(o: ListEditorOptions): ListEditor {
       'div',
       { class: 'list-tools' },
       tool('🔀', 'Mezclar', () => setItems(shuffle(items()))),
-      tool('🔤', 'A-Z', () => setItems(sortNames(items()))),
+      tool('🔤', 'Ordenar A-Z', () => setItems(sortNames(items()))),
       tool('🧹', 'Sin repetidos', () => {
         const before = items()
         const after = uniqueNames(before)
@@ -86,6 +89,7 @@ export function listEditor(o: ListEditorOptions): ListEditor {
         const previous = textarea.value
         if (!previous.trim()) return
         setItems([])
+        o.onReplace?.()
         toast('Lista vaciada', { label: 'Deshacer', onClick: () => ((textarea.value = previous), update()) })
       }),
     ),
@@ -109,6 +113,7 @@ export function listEditor(o: ListEditorOptions): ListEditor {
   if (fromLink) {
     history.replaceState(null, '', `#/${o.route}`)
     save(o.storageKey, textarea.value)
+    o.onReplace?.()
     setTimeout(() => toast(`Se cargó la lista del enlace (${fromLink.length})`), 300)
   }
   update()
@@ -117,13 +122,11 @@ export function listEditor(o: ListEditorOptions): ListEditor {
     el,
     items,
     setItems,
-    removeOne(item) {
-      const lines = textarea.value.split(/\r?\n/)
-      const index = lines.findIndex((line) => line.trim() === item)
-      if (index < 0) return
-      lines.splice(index, 1)
-      textarea.value = lines.join('\n')
-      update()
+    removeName(item) {
+      const key = nameKey(item)
+      const list = items()
+      setItems(list.filter((name) => nameKey(name) !== key))
+      return list.filter((name) => nameKey(name) === key)
     },
     setLocked(locked) {
       textarea.readOnly = locked
