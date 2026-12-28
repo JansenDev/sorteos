@@ -11,7 +11,7 @@ import { makeTeams, teamCountForSize } from '../lib/teams'
 import { inkFor } from '../lib/colors'
 import type { Tool } from './types'
 
-const TEAMS = [
+export const TEAMS = [
   { name: 'Rojo', color: '#ff4d6d', emoji: '🔴' },
   { name: 'Azul', color: '#4361ee', emoji: '🔵' },
   { name: 'Verde', color: '#06d6a0', emoji: '🟢' },

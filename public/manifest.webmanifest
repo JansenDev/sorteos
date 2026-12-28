@@ -1,7 +1,7 @@
 {
   "name": "Sorteos · ruleta, dados y más",
   "short_name": "Sorteos",
-  "description": "Ruleta de nombres, dados, cara o sello, número al azar, tómbola, equipos y retos.",
+  "description": "Ruleta de nombres, dados, cara o sello, número al azar, tómbola, equipos y juegos para fiestas.",
   "lang": "es",
   "start_url": "./#/ruleta",
   "scope": "./",
@@ -17,7 +17,7 @@
   "shortcuts": [
     { "name": "Ruleta", "url": "./#/ruleta" },
     { "name": "Dados", "url": "./#/dados" },
-    { "name": "Cara o sello", "url": "./#/moneda" },
-    { "name": "Tómbola", "url": "./#/tombola" }
+    { "name": "Charadas", "url": "./#/charadas" },
+    { "name": "La Previa", "url": "./#/previa" }
   ]
 }

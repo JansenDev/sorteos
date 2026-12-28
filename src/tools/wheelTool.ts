@@ -1,6 +1,7 @@
 import { h } from '../ui/dom'
 import { Wheel } from '../ui/wheel'
 import { listEditor } from '../ui/listEditor'
+import { playersCard } from '../ui/players'
 import { History } from '../ui/history'
 import { chip, labeled, segmented, toggle } from '../ui/controls'
 import { showResult } from '../ui/dialog'
@@ -9,7 +10,7 @@ import { fanfare, tick } from '../ui/sound'
 import { toast } from '../ui/toast'
 import { reducedMotion } from '../ui/motion'
 import { load, save } from '../lib/storage'
-import { parseLines, nameKey, restoreNames } from '../lib/list'
+import { nameKey, restoreNames } from '../lib/list'
 import { ALPHABET, letterRange } from '../lib/letters'
 import { pick, randomFloat, randomInt } from '../lib/random'
 import type { ToolHandle } from './types'
@@ -111,27 +112,10 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   if (cfg.letters) side.append(lettersCard())
   side.append(editor.el)
 
-  let playersBox: HTMLTextAreaElement | null = null
-  if (cfg.players) {
-    playersBox = h('textarea', {
-      class: 'list-input small',
-      rows: 4,
-      placeholder: 'Ana\nLuis\nMaría',
-      spellcheck: 'false',
-      'aria-label': 'Jugadores',
-    })
-    playersBox.value = load(`${cfg.route}.jugadores`, '')
-    playersBox.addEventListener('input', () => save(`${cfg.route}.jugadores`, playersBox!.value))
-    side.append(
-      h(
-        'section',
-        { class: 'card' },
-        h('h2', null, '👥 Jugadores (opcional)'),
-        h('p', { class: 'hint' }, 'Si escribes nombres, también se sortea a quién le toca.'),
-        playersBox,
-      ),
-    )
-  }
+  const players = cfg.players
+    ? playersCard('👥 Jugadores (opcional)', 'Si escribes nombres, también se sortea a quién le toca. Es la misma lista de los demás juegos.')
+    : null
+  if (players) side.append(players.el)
 
   const durationSeg = segmented(
     'Duración del giro',
@@ -228,8 +212,8 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
     wheel.hub.disabled = false
 
     const winner = items[index]
-    const players = playersBox ? parseLines(playersBox.value) : []
-    const player = players.length ? pick(players) : null
+    const names = players?.names() ?? []
+    const player = names.length ? pick(names) : null
     history.add(player ? `${player}: ${winner}` : winner)
     last.replaceChildren(player ? `Le toca a ${player}: ` : 'Salió: ', h('strong', null, winner))
     fanfare()

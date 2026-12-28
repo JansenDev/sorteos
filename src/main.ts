@@ -12,8 +12,20 @@ import { numero } from './tools/numero'
 import { tombola } from './tools/tombola'
 import { equipos } from './tools/equipos'
 import { retos } from './tools/retos'
+import { charadas } from './tools/charadas'
+import { previa } from './tools/previa'
 
-const TOOLS: Tool[] = [ruleta, dados, moneda, numero, tombola, equipos, retos]
+interface Section {
+  name: string
+  emoji: string
+  tools: Tool[]
+  /** Última herramienta abierta: a ella vuelve la pestaña de la sección. */
+  last: string
+}
+const SECTIONS: Section[] = [
+  { name: 'Sorteos', emoji: '🎡', tools: [ruleta, dados, moneda, numero, tombola, equipos], last: ruleta.id },
+  { name: 'Juegos', emoji: '🎮', tools: [charadas, previa, retos], last: charadas.id },
+]
 
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><g transform="translate(32 35)"><circle r="21" fill="#fff"/><path d="M0 0 L0 -18 A18 18 0 0 1 18 0 Z" fill="#ffc233"/><path d="M0 0 L18 0 A18 18 0 0 1 0 18 Z" fill="#06d6a0"/><path d="M0 0 L0 18 A18 18 0 0 1 -18 0 Z" fill="#4361ee"/><path d="M0 0 L-18 0 A18 18 0 0 1 0 -18 Z" fill="#ff4d6d"/><circle r="5" fill="#1c1838"/></g><path d="M32 6 L38 16 L26 16 Z" fill="#1c1838"/></svg>`
 
@@ -46,18 +58,16 @@ const appCard = h(
   ),
   h('div', { class: 'app-card-actions' }, installCardBtn, h('a', { class: 'btn btn-primary', href: APK_URL }, '📲 Descargar APK')),
 )
-const nav = h(
-  'nav',
-  { class: 'nav', 'aria-label': 'Tipos de sorteo' },
-  TOOLS.map((t) => h('a', { href: `#/${t.id}`, 'data-id': t.id }, h('span', { 'aria-hidden': 'true' }, t.emoji), t.name)),
-)
+const nav = h('nav', { class: 'nav', 'aria-label': 'Herramientas' })
+const sectionLinks = SECTIONS.map((s) => h('a', { href: `#/${s.last}` }, h('span', { 'aria-hidden': 'true' }, s.emoji), s.name))
+const sections = h('nav', { class: 'sections', 'aria-label': 'Secciones' }, sectionLinks)
 const main = h('main', { id: 'contenido' })
 
 document.getElementById('app')!.append(
   h(
     'header',
     { class: 'topbar' },
-    h('div', { class: 'topbar-inner' }, h('a', { class: 'brand', href: '#/ruleta' }, svg(LOGO), 'Sorteos'), appBtn, installBtn, soundBtn, themeBtn),
+    h('div', { class: 'topbar-inner' }, h('a', { class: 'brand', href: '#/ruleta' }, svg(LOGO), 'Sorteos'), sections, appBtn, installBtn, soundBtn, themeBtn),
     nav,
   ),
   main,
@@ -89,17 +99,27 @@ let currentId = ''
 
 function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?')
-  const tool = TOOLS.find((t) => t.id === path) ?? TOOLS[0]
+  const section = SECTIONS.find((s) => s.tools.some((t) => t.id === path)) ?? SECTIONS[0]
+  const tool = section.tools.find((t) => t.id === path) ?? section.tools[0]
+  section.last = tool.id
   current.destroy?.()
   clearConfetti()
   main.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, `${tool.emoji} ${tool.title}`), h('p', null, tool.description)))
   current = tool.mount(main, new URLSearchParams(query))
-  nav.querySelectorAll('a').forEach((a) => {
-    const active = a.dataset.id === tool.id
-    if (active) a.setAttribute('aria-current', 'page')
-    else a.removeAttribute('aria-current')
-    if (active) a.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  SECTIONS.forEach((s, i) => {
+    sectionLinks[i].setAttribute('href', `#/${s.last}`)
+    if (s === section) sectionLinks[i].setAttribute('aria-current', 'true')
+    else sectionLinks[i].removeAttribute('aria-current')
   })
+  const hadFocus = nav.contains(document.activeElement)
+  nav.replaceChildren(
+    ...section.tools.map((t) =>
+      h('a', { href: `#/${t.id}`, 'aria-current': t === tool && 'page' }, h('span', { 'aria-hidden': 'true' }, t.emoji), t.name),
+    ),
+  )
+  const active = nav.querySelector<HTMLElement>('[aria-current]')
+  active?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (hadFocus) active?.focus()
   document.title = `${tool.title} · Sorteos`
   if (currentId && currentId !== tool.id) window.scrollTo({ top: 0 })
   currentId = tool.id

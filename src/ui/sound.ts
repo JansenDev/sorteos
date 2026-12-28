@@ -102,3 +102,33 @@ export function fanfare(): void {
   ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, f, t + i * 0.1, i === 3 ? 0.7 : 0.16, 'triangle', 0.14))
   tone(c, 1318.5, t + 0.3, 0.6, 'sine', 0.05)
 }
+
+/** Acierto en un juego. */
+export function correct(): void {
+  const c = audio()
+  if (!c) return
+  tone(c, 784, c.currentTime, 0.12, 'triangle', 0.25)
+  tone(c, 1175, c.currentTime + 0.1, 0.25, 'triangle', 0.25)
+}
+
+/** Pasar o fallar. */
+export function skipped(): void {
+  const c = audio()
+  if (!c) return
+  tone(c, 330, c.currentTime, 0.14, 'triangle', 0.22)
+  tone(c, 233, c.currentTime + 0.11, 0.22, 'triangle', 0.22)
+}
+
+/** Pitido de la cuenta regresiva. */
+export function beep(high = false): void {
+  const c = audio()
+  if (c) tone(c, high ? 1047 : 587, c.currentTime, high ? 0.35 : 0.13, 'square', 0.07)
+}
+
+/** Se acabó el tiempo. */
+export function buzzer(): void {
+  const c = audio()
+  if (!c) return
+  tone(c, 196, c.currentTime, 0.7, 'sawtooth', 0.13)
+  tone(c, 147, c.currentTime, 0.7, 'square', 0.07)
+}

@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest'
+import { Deck } from './deck'
+import { TiltDetector, screenTilt, uprightRotation, upVector } from './tilt'
+import { PreviaGame, renderCard } from './previa'
+import { CARDS, WATER } from '../data/previa'
+import { CATEGORIES } from '../data/charadas'
+
+describe('Deck', () => {
+  it('no repite hasta que salgan todas, ni dos veces seguidas al volver a empezar', () => {
+    for (let t = 0; t < 50; t++) {
+      const deck = new Deck([1, 2, 3, 4])
+      const out = Array.from({ length: 12 }, () => deck.draw())
+      for (let i = 0; i < 12; i += 4) expect(new Set(out.slice(i, i + 4)).size).toBe(4)
+      for (let i = 1; i < 12; i++) expect(out[i]).not.toBe(out[i - 1])
+    }
+  })
+
+  it('con una sola carta también funciona', () => {
+    const deck = new Deck(['x'])
+    expect([deck.draw(), deck.draw()]).toEqual(['x', 'x'])
+  })
+})
+
+describe('inclinación', () => {
+  const tilt = (beta: number, gamma: number) => screenTilt(upVector(beta, gamma))
+
+  it('en la frente es 0, sin importar hacia qué lado esté acostado', () => {
+    expect(tilt(0, 90)).toBeCloseTo(0)
+    expect(tilt(0, -90)).toBeCloseTo(0)
+    expect(tilt(90, 0)).toBeCloseTo(0)
+  })
+
+  it('mirando al techo es positivo y al piso, negativo', () => {
+    expect(tilt(0, 0)).toBeCloseTo(90)
+    expect(tilt(180, 0)).toBeCloseTo(-90)
+    expect(tilt(0, 45)).toBeCloseTo(45)
+    expect(tilt(180, 45)).toBeCloseTo(-45)
+  })
+
+  it('endereza el texto según el lado que quede arriba', () => {
+    expect(uprightRotation(upVector(0, -90))).toBe(90)
+    expect(uprightRotation(upVector(0, 90))).toBe(-90)
+    expect(uprightRotation(upVector(90, 0))).toBe(0)
+    expect(uprightRotation(upVector(0, 0))).toBeNull()
+  })
+
+  it('un gesto por movimiento, y solo después de estar vertical', () => {
+    const d = new TiltDetector()
+    expect([-60, 0, -30, -45, -80, -30, -50, 10, 50, 60].map((t) => d.feed(t))).toEqual([
+      null, null, null, 'acierto', null, null, null, null, 'paso', null,
+    ])
+  })
+})
+
+describe('contenido', () => {
+  it('cada categoría trae palabras de sobra y sin repetir', () => {
+    for (const c of CATEGORIES) {
+      expect(c.words.length).toBeGreaterThanOrEqual(35)
+      expect(new Set(c.words).size, c.name).toBe(c.words.length)
+    }
+  })
+
+  it('las cartas se completan bien en los dos modos', () => {
+    expect(new Set(CARDS.map((c) => c.text)).size).toBe(CARDS.length)
+    for (const card of [...CARDS, WATER]) {
+      for (const mode of ['tragos', 'puntos'] as const) {
+        expect(renderCard(card, mode, { a: 'Ana', b: 'Luis', c: 'Eva' })).not.toMatch(/[{}]/)
+      }
+    }
+  })
+
+  it('sin alcohol no se menciona beber', () => {
+    for (const card of CARDS) {
+      expect(renderCard(card, 'puntos', { a: 'Ana', b: 'Luis', c: 'Eva' })).not.toMatch(/\btrago|\btom(a|as|an|en)\b|\bbeb(e|en|er)\b/i)
+    }
+  })
+
+  it('un nombre con llaves no se reemplaza', () => {
+    expect(renderCard({ ...WATER, text: '{a} y {b}' }, 'puntos', { a: '{b}', b: 'Luis' })).toBe('{b} y Luis')
+  })
+})
+
+describe('PreviaGame', () => {
+  it('reparte los turnos parejo y termina en la carta que toca', () => {
+    const g = new PreviaGame(['Ana', 'Luis', 'Eva'], 'puntos', 3, 40)
+    const turns: string[] = []
+    while (g.current) {
+      if (g.current.player) turns.push(g.current.player)
+      g.next()
+    }
+    expect(g.played).toBe(40)
+    turns.forEach((p, i) => i >= 3 && expect(p).toBe(turns[i - 3]))
+  })
+
+  it('con dos jugadores no salen cartas de tres ni votaciones', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 2, 80)
+    while (g.current) {
+      expect(g.current.card.min).toBe(2)
+      expect(g.current.text).not.toMatch(/[{}]/)
+      g.next()
+    }
+  })
+
+  it('saltar no cuenta la carta, los puntos ni la regla', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 30)
+    for (let i = 0; i < 60; i++) {
+      g.toggle('Ana')
+      g.skip()
+    }
+    expect(g.played).toBe(0)
+    expect(g.rules).toHaveLength(0)
+    expect(g.ranking().every((r) => r.points === 0)).toBe(true)
+  })
+
+  it('suma los puntos de quien quedó marcado, también en la última carta', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 2)
+    g.toggle('Ana')
+    g.next()
+    g.toggle('Ana')
+    g.toggle('Luis')
+    g.toggle('Luis')
+    g.next()
+    expect(g.finished).toBe(true)
+    expect(g.ranking()).toEqual([{ name: 'Ana', points: 2 }, { name: 'Luis', points: 0 }])
+  })
+
+  it('las reglas duran sus rondas y luego terminan', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 500)
+    while (!g.current!.card.rounds) g.skip()
+    const text = g.current!.text
+    g.next()
+    expect(g.rules[0]).toEqual({ text, left: 4 })
+    for (let i = 0; i < 4; i++) {
+      while (g.current!.card.rounds) g.skip()
+      g.next()
+    }
+    expect(g.rules).toHaveLength(0)
+    expect(g.ended[0].text).toBe(text)
+  })
+
+  it('pausa de agua cada 10 cartas, solo con tragos', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'tragos', 1, 25)
+    const water: number[] = []
+    while (g.current) {
+      if (g.current.card.kind === 'agua') water.push(g.played)
+      g.next()
+    }
+    expect(water).toEqual([10, 20])
+  })
+})
