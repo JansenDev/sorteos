@@ -1,4 +1,5 @@
 import { helpFor } from '../data/ayudas'
+import { ADULT_GAMES, ADULT_PACKS, isAdultItem } from '../data/retosAdultos'
 import type { Tool } from './types'
 import { mountWheelTool, type Pack } from './wheelTool'
 
@@ -86,6 +87,9 @@ export const retos: Tool = {
       removeLabel: 'Quitar este reto',
       autoRemoveLabel: 'Que no se repitan los retos',
       packs: PACKS,
+      adultPacks: ADULT_PACKS,
+      isAdult: isAdultItem,
+      explain: (item) => ADULT_GAMES[item] ?? null,
       players: true,
       helpFor,
     }),

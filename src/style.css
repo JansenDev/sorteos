@@ -2379,3 +2379,9 @@ body.playing .toasts {
     animation-iteration-count: 1 !important;
   }
 }
+
+.result-how {
+  margin: 0;
+  text-align: left;
+  line-height: 1.5;
+}

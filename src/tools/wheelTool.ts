@@ -2,6 +2,7 @@ import { h } from '../ui/dom'
 import { Wheel } from '../ui/wheel'
 import { listEditor } from '../ui/listEditor'
 import { timerBox } from '../ui/timerBox'
+import { adultsOnly } from '../ui/adults'
 import { helpBox } from '../ui/helpBox'
 import { playersCard } from '../ui/players'
 import { History } from '../ui/history'
@@ -36,6 +37,11 @@ export interface WheelToolConfig {
   removeLabel: string
   autoRemoveLabel: string
   packs?: readonly Pack[]
+  /** Listas solo para mayores de 18: piden confirmarlo antes de cargarse. */
+  adultPacks?: readonly Pack[]
+  isAdult?: (item: string) => boolean
+  /** Explicación de cómo se juega lo que salga. */
+  explain?: (item: string) => string | null
   /** Tarjeta para rellenar la lista con letras de la A a la Z. */
   letters?: boolean
   /** Lista opcional de jugadores: también se sortea a quién le toca. */
@@ -43,6 +49,8 @@ export interface WheelToolConfig {
   /** Material para cumplir lo que salga (un trabalenguas, un chiste…). */
   helpFor?: (item: string) => HelpId | null
 }
+
+const ADULT_NOTICE = 'Retos y preguntas subidos de tono. Todo es voluntario: cualquiera puede decir que no y girar otra vez.'
 
 type Duration = 'corta' | 'normal' | 'larga'
 const DURATIONS: Record<Duration, number> = { corta: 3200, normal: 5500, larga: 9000 }
@@ -94,6 +102,7 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   }
   setOut(out)
 
+  const packs = [...(cfg.packs ?? []), ...(cfg.adultPacks ?? [])]
   const packChips: HTMLButtonElement[] = []
   const editor = listEditor({
     route: cfg.route,
@@ -114,6 +123,23 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   if (cfg.packs) {
     cfg.packs.forEach((p) => packChips.push(chip(p.name, () => (editor.setItems(p.items), setOut([])))))
     side.append(h('section', { class: 'card' }, h('h2', null, '📦 Listas listas para jugar'), h('div', { class: 'chips' }, packChips)))
+  }
+  if (cfg.adultPacks) {
+    const chips = cfg.adultPacks.map((p) =>
+      chip(p.name, () => {
+        if (wheel.spinning) return
+        adultsOnly(ADULT_NOTICE, () => {
+          if (destroyed || wheel.spinning) return
+          editor.setItems(p.items)
+          setOut([])
+          toast(`Lista cargada: ${p.name}`)
+        })
+      }),
+    )
+    packChips.push(...chips)
+    side.append(
+      h('section', { class: 'card stack' }, h('h2', null, '🔞 Solo para adultos'), h('p', { class: 'hint' }, ADULT_NOTICE), h('div', { class: 'chips' }, chips)),
+    )
   }
   if (cfg.letters) side.append(lettersCard())
   side.append(editor.el)
@@ -181,9 +207,9 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
   }
 
   function markPack(items: string[]) {
-    if (!cfg.packs) return
+    if (!packs.length) return
     const key = items.map(nameKey).join('\n')
-    cfg.packs.forEach((p, i) => packChips[i]?.setAttribute('aria-pressed', String(p.items.map(nameKey).join('\n') === key)))
+    packs.forEach((p, i) => packChips[i]?.setAttribute('aria-pressed', String(p.items.map(nameKey).join('\n') === key)))
   }
 
   function toggleFull() {
@@ -233,12 +259,14 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
       : { label: 'Girar otra vez', primary: true, onClick: () => void spin() }
     const help = cfg.helpFor?.(winner)
     const seconds = cfg.helpFor && secondsIn(winner)
+    const how = cfg.explain?.(winner)
+    const adult = cfg.isAdult?.(winner)
     showResult({
-      extra: help || seconds ? h('div', { class: 'result-extra' }, seconds && timerBox(seconds), help && helpBox(help)) : null,
+      extra: help || seconds || how ? h('div', { class: 'result-extra' }, how && h('p', { class: 'result-how' }, how), seconds && timerBox(seconds), help && helpBox(help)) : null,
       emoji: cfg.emoji,
       kicker: player ? `Le toca a ${player}` : cfg.kicker,
       title: winner,
-      detail: finished && rest.length ? `Ya solo queda: ${rest[0]}` : `Salió entre ${items.length} ${cfg.noun[1]}`,
+      detail: adult ? '🔞 Solo si todos están de acuerdo. Si no quieres, gira otra vez.' : finished && rest.length ? `Ya solo queda: ${rest[0]}` : `Salió entre ${items.length} ${cfg.noun[1]}`,
       actions: settings.autoRemove ? [{ label: 'Cerrar' }, again] : [{ label: cfg.removeLabel, onClick: remove }, again],
       onClose: settings.autoRemove ? remove : undefined,
     })
