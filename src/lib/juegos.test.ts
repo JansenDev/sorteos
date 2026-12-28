@@ -4,7 +4,7 @@ import { TiltDetector, screenTilt, uprightRotation, upVector } from './tilt'
 import { PreviaGame, renderCard } from './previa'
 import { CARDS, WATER } from '../data/previa'
 import { HELPS, helpFor } from '../data/ayudas'
-import { CATEGORIES } from '../data/charadas'
+import { CATEGORIES, isCompound, ofKind } from '../data/charadas'
 
 describe('Deck', () => {
   it('no repite hasta que salgan todas, ni dos veces seguidas al volver a empezar', () => {
@@ -58,6 +58,16 @@ describe('contenido', () => {
     for (const c of CATEGORIES) {
       expect(c.words.length).toBeGreaterThanOrEqual(35)
       expect(new Set(c.words).size, c.name).toBe(c.words.length)
+    }
+  })
+
+  it('simples, compuestas y mixtas: cada categoría alcanza en los tres modos', () => {
+    expect(['Jirafa', 'Oso polar', 'Tom y Jerry', 'Ping-pong', ' Sol '].map(isCompound)).toEqual([false, true, true, true, false])
+    for (const c of CATEGORIES) {
+      const [one, many] = [ofKind(c.words, 'simples'), ofKind(c.words, 'compuestas')]
+      expect(one.length, c.name).toBeGreaterThanOrEqual(18)
+      expect(many.length, c.name).toBeGreaterThanOrEqual(18)
+      expect(ofKind(c.words, 'mixtas')).toHaveLength(one.length + many.length)
     }
   })
 

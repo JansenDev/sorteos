@@ -227,7 +227,7 @@ export const FINAL_DARES: readonly string[] = [
   'Baila una canción entera elegida por el grupo.',
   'Canta un coro completo como si fuera ópera.',
   'Haz 15 sentadillas mientras el grupo cuenta.',
-  'Sirve los snacks y las bebidas por el resto de la reunión.',
+  'Sirve los bocaditos y las bebidas por el resto de la reunión.',
   'Imita a cada persona del grupo.',
   'Da un discurso de agradecimiento de un minuto, como en los Óscar.',
 ]

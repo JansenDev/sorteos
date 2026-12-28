@@ -49,7 +49,7 @@ export const HELPS: Record<HelpId, Help> = {
     title: '🎤 Una canción, si no se les ocurre',
     items: [
       'Despacito — Luis Fonsi', 'La bicicleta — Carlos Vives y Shakira', 'Vivir mi vida — Marc Anthony', 'Bailando — Enrique Iglesias',
-      'Livin’ la vida loca — Ricky Martin', 'Gasolina — Daddy Yankee', 'La camisa negra — Juanes', 'Oye mi amor — Maná',
+      'La copa de la vida — Ricky Martin', 'Gasolina — Daddy Yankee', 'La camisa negra — Juanes', 'Oye mi amor — Maná',
       'Ojos así — Shakira', 'Suavemente — Elvis Crespo', 'El rey — José Alfredo Jiménez', 'Amor prohibido — Selena',
       'Obsesión — Aventura', 'De música ligera — Soda Stereo', 'La vida es un carnaval — Celia Cruz', 'Provenza — Karol G',
       'Querida — Juan Gabriel', 'Tití me preguntó — Bad Bunny',

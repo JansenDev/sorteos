@@ -13,7 +13,7 @@ Web para hacer sorteos y jugar en grupo, en español, gratis y sin anuncios.
 | 🎟️ **Tómbola** | Ganadores y suplentes sin repetir, con suspenso. Opción de boletos (quien aparece más veces tiene más oportunidades). Copia el resultado o guárdalo como imagen 1080 × 1350. |
 | 👥 **Equipos** | Reparte en equipos parejos (por número de equipos o por personas por equipo), con capitán, o sortea el orden de los turnos. |
 | 🔥 **Retos** | Ruleta con listas listas para jugar (fiesta, castigos, preguntas, verdad o reto) o tus propios retos, y sortea también a quién le toca. |
-| 🎭 **Charadas** | El celular en la frente: inclínalo hacia abajo si acertaste o hacia arriba para pasar. 10 categorías o tus palabras, con marcador por jugador o por equipos. Sin sensor se juega tocando la pantalla. |
+| 🎭 **Charadas** | El celular en la frente: inclínalo hacia abajo si acertaste o hacia arriba para pasar. 10 categorías o tus palabras, simples, compuestas o mixtas, con marcador por jugador o por equipos. Sin sensor se juega tocando la pantalla. |
 | 🍻 **La Previa** | Cartas con retos, duelos, votaciones, «yo nunca» y reglas, con los nombres del grupo. Tres niveles, con tragos (+18) o sin alcohol, por puntos. |
 
 Las herramientas están en dos secciones, **Sorteos** y **Juegos** (Charadas, La Previa y Retos). Los juegos comparten la lista de jugadores; sus palabras y cartas están en `src/data/`. Los retos que piden un trabalenguas, un chiste, una canción o algo parecido traen uno ya escrito (`src/data/ayudas.ts`).

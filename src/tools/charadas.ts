@@ -10,12 +10,17 @@ import { toast } from '../ui/toast'
 import { load, save } from '../lib/storage'
 import { Deck } from '../lib/deck'
 import { TiltDetector, screenTilt, uprightRotation, type Gesture, type Up } from '../lib/tilt'
-import { CATEGORIES } from '../data/charadas'
+import { CATEGORIES, ofKind, type WordKind } from '../data/charadas'
 import { TEAMS } from './equipos'
 import type { Tool } from './types'
 
 type Score = 'libre' | 'jugador' | 'equipos'
 type Outcome = Gesture | 'tiempo'
+const KIND_HINT: Record<WordKind, string> = {
+  mixtas: 'De una o de varias palabras.',
+  simples: 'De una sola palabra, como «Jirafa».',
+  compuestas: 'De dos o más palabras, como «Oso polar».',
+}
 interface Played {
   word: string
   outcome: Outcome
@@ -31,15 +36,19 @@ export const charadas: Tool = {
   title: 'Charadas en la frente',
   description: 'Ponte el celular en la frente: tus amigos actúan o dan pistas y tú adivinas. Inclínalo hacia abajo si acertaste o hacia arriba para pasar.',
   mount(root, params) {
-    const s = load('charadas.ajustes', { cats: ['peliculas', 'animales'], seconds: 60, score: 'libre' as Score, teams: 2, turn: 0 })
+    const defaults = { cats: ['peliculas', 'animales'], kind: 'mixtas' as WordKind, seconds: 60, score: 'libre' as Score, teams: 2, turn: 0 }
+    // Quien ya jugó tiene ajustes guardados sin las opciones nuevas.
+    const s = { ...defaults, ...load<Partial<typeof defaults>>('charadas.ajustes', {}) }
     const persist = () => save('charadas.ajustes', s)
     let points = load<Record<string, number>>('charadas.marcador', {})
     const seen = new Set<string>()
     let stopRound: (() => void) | null = null
     let destroyed = false
     let starting = false
+    let ready = false
 
     // ---------- Preparación ----------
+    const kindHint = h('p', { class: 'hint' })
     const turnText = h('p', { class: 'turn-text' })
     const result = h('div', { class: 'round-result', 'aria-live': 'polite' }, intro())
     const startBtn = h('button', { type: 'button', class: 'btn btn-primary btn-xl', onclick: () => void start() }, '🎭 Empezar')
@@ -60,6 +69,7 @@ export const charadas: Tool = {
       defaults: [],
       noun: ['palabra', 'palabras'],
       params,
+      onChange: () => paintCount(),
     })
     const catChips = [...CATEGORIES, { id: MINE, name: '✍️ Mis palabras' }].map((c) => {
       const el = chip(c.name, () => {
@@ -69,6 +79,16 @@ export const charadas: Tool = {
       })
       return { id: c.id, el }
     })
+    const kind = segmented<WordKind>(
+      'Tipo de palabras',
+      [
+        { value: 'mixtas', label: 'Mixtas' },
+        { value: 'simples', label: 'Simples' },
+        { value: 'compuestas', label: 'Compuestas' },
+      ],
+      s.kind,
+      (v) => ((s.kind = v), persist(), sync()),
+    )
     const players = playersCard('👥 Jugadores', 'Uno por línea. Es la misma lista de los demás juegos.', () => sync())
     const seconds = segmented(
       'Tiempo por turno',
@@ -103,12 +123,13 @@ export const charadas: Tool = {
             h('p', { class: 'hint chips-hint' }, 'Elige una o varias: se mezclan.'),
             h('div', { class: 'chips' }, catChips.map((c) => c.el)),
           ),
-          h('section', { class: 'card stack' }, h('h2', null, '⚙️ Opciones'), group('Tiempo por turno', seconds.el), group('Marcador', score.el), teams.el),
+          h('section', { class: 'card stack' }, h('h2', null, '⚙️ Opciones'), group('Tipo de palabras', kind.el, kindHint), group('Tiempo por turno', seconds.el), group('Marcador', score.el), teams.el),
           players.el,
           mine.el,
         ),
       ),
     )
+    ready = true
     sync()
 
     function intro() {
@@ -131,7 +152,18 @@ export const charadas: Tool = {
       const list = sides()
       return list.length ? list[s.turn % list.length] : null
     }
+    /** Palabras de las categorías elegidas, sin repetir y del tipo elegido. */
+    function wordList(): string[] {
+      const all = CATEGORIES.filter((c) => s.cats.includes(c.id)).flatMap((c) => c.words)
+      return [...new Set(ofKind([...all, ...(s.cats.includes(MINE) ? mine.items() : [])], s.kind))]
+    }
+    function paintCount() {
+      if (!ready) return
+      const n = wordList().length
+      kindHint.textContent = `${KIND_HINT[s.kind]} ${n} ${n === 1 ? 'disponible' : 'disponibles'} con tus categorías.`
+    }
     function sync() {
+      paintCount()
       catChips.forEach((c) => c.el.setAttribute('aria-pressed', String(s.cats.includes(c.id))))
       teams.el.hidden = s.score !== 'equipos'
       players.el.hidden = s.score !== 'jugador'
@@ -169,12 +201,13 @@ export const charadas: Tool = {
     // ---------- Ronda ----------
     async function start() {
       if (stopRound || starting) return
-      const words = [
-        ...new Set([...CATEGORIES.filter((c) => s.cats.includes(c.id)).flatMap((c) => c.words), ...(s.cats.includes(MINE) ? mine.items() : [])]),
-      ]
+      const words = wordList()
       if (!words.length) {
-        if (s.cats.includes(MINE)) mine.focus()
-        return toast(s.cats.includes(MINE) ? 'Escribe tus palabras, una por línea' : 'Elige al menos una categoría')
+        if (!s.cats.length) return toast('Elige al menos una categoría')
+        const some = s.cats.some((id) => id !== MINE) || mine.items().length > 0
+        if (some) return toast(`No hay palabras ${s.kind} en lo que elegiste: prueba con «Mixtas»`)
+        mine.focus()
+        return toast('Escribe tus palabras, una por línea')
       }
       if (s.score === 'jugador' && !players.names().length) {
         players.focus()
