@@ -1937,6 +1937,49 @@ body.playing {
   font-size: clamp(1.3rem, 5.8cqmin, 2.1rem);
 }
 
+.help-box {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: 100%;
+  margin: 4px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.help-box p {
+  margin: 0;
+}
+
+.help-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.help-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.help-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: transparent;
+  font-weight: 700;
+}
+
 .game-rules {
   display: grid;
   gap: 6px;

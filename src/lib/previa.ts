@@ -1,4 +1,5 @@
 import { CARDS, WATER, type Card, type Level } from '../data/previa'
+import { drawHelp } from './ayudas'
 import { Deck } from './deck'
 import { randomInt, shuffle } from './random'
 
@@ -9,6 +10,8 @@ export interface Dealt {
   text: string
   /** A quién le toca, si la carta es para alguien. */
   player: string | null
+  /** Lo que la app propone: un trabalenguas, un chiste… */
+  help: string | null
 }
 
 export interface Rule {
@@ -110,6 +113,7 @@ export class PreviaGame {
       card,
       text: renderCard(card, this.mode, { a, b, c }),
       player: card.text.includes('{a}') ? a : null,
+      help: card.help ? drawHelp(card.help) : null,
     }
   }
 }

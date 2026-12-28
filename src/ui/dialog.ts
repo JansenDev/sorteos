@@ -34,6 +34,8 @@ export function showResult(o: {
   kicker: string
   title: string
   detail?: string
+  /** Contenido extra entre el título y el detalle. */
+  extra?: HTMLElement | null
   actions?: ResultAction[]
   onClose?: () => void
 }): void {
@@ -61,6 +63,7 @@ export function showResult(o: {
       o.emoji && h('div', { class: 'result-emoji', 'aria-hidden': 'true' }, o.emoji),
       h('p', { class: 'result-kicker' }, o.kicker),
       h('h2', { id: 'resultado-titulo', class: o.title.length > 22 ? 'result-title long' : 'result-title' }, o.title),
+      o.extra,
       o.detail && h('p', { class: 'result-detail' }, o.detail),
       h('div', { class: 'result-actions' }, buttons),
     ),

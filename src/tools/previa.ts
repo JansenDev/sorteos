@@ -1,4 +1,5 @@
 import { h } from '../ui/dom'
+import { helpBox } from '../ui/helpBox'
 import { playersCard } from '../ui/players'
 import { group, segmented } from '../ui/controls'
 import { openGameScreen, vibrate, type GameScreen } from '../ui/gameScreen'
@@ -11,6 +12,7 @@ import { pick } from '../lib/random'
 import { inkFor } from '../lib/colors'
 import { PreviaGame, type Mode } from '../lib/previa'
 import { FINAL_DARES, KINDS, type Level } from '../data/previa'
+import { helpFor } from '../data/ayudas'
 import type { Tool } from './types'
 
 const LEVEL_HINT: Record<Level, string> = {
@@ -166,6 +168,7 @@ export const previa: Tool = {
           { class: 'game-card', 'aria-live': 'polite' },
           h('p', { class: 'game-kind' }, h('span', { 'aria-hidden': 'true' }, kind.emoji), ' ', kind.name),
           h('p', { class: dealt.text.length > 110 ? 'game-text long' : 'game-text' }, dealt.text),
+          dealt.card.help && helpBox(dealt.card.help, dealt.help!, (text) => (dealt.help = text)),
         ),
         g.rules.length > 0 &&
           h(
@@ -197,6 +200,8 @@ export const previa: Tool = {
       const ranking = g.ranking()
       const top = ranking[0].points
       const losers = top > 0 ? ranking.filter((r) => r.points === top).map((r) => r.name) : []
+      const dare = pick(FINAL_DARES)
+      const dareHelp = helpFor(dare)
       screen!.tone(null)
       screen!.show(
         'previa end',
@@ -206,8 +211,9 @@ export const previa: Tool = {
           : [
               h('ol', { class: 'scoreboard' }, ranking.map((r) => h('li', null, h('span', null, r.name), h('strong', null, String(r.points))))),
               losers.length
-                ? h('p', { class: 'final-dare' }, h('strong', null, `Castigo final para ${losers.join(' y ')}: `), pick(FINAL_DARES))
+                ? h('p', { class: 'final-dare' }, h('strong', null, `Castigo final para ${losers.join(' y ')}: `), dare)
                 : h('p', { class: 'game-small' }, 'Nadie sumó puntos: ¡se salvaron todos!'),
+              losers.length > 0 && dareHelp && helpBox(dareHelp),
             ],
         h(
           'div',

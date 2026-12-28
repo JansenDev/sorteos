@@ -3,6 +3,8 @@
  * {a} = a quien le toca, {b} y {c} = otros jugadores al azar.
  * {toma}, {tomas}, {toman} y {reparte} se escriben con la cantidad de la carta (tragos o puntos).
  */
+import type { HelpId } from './ayudas'
+
 export type Kind = 'reto' | 'duelo' | 'votacion' | 'nunca' | 'pregunta' | 'regla' | 'suerte' | 'agua'
 export type Level = 1 | 2 | 3
 
@@ -16,6 +18,8 @@ export interface Card {
   min: number
   /** Solo reglas: cuántas rondas dura. */
   rounds?: number
+  /** Material que la app le da a quien juega. */
+  help?: HelpId
 }
 
 export const KINDS: Record<Kind, { name: string; emoji: string; color: string }> = {
@@ -29,12 +33,13 @@ export const KINDS: Record<Kind, { name: string; emoji: string; color: string }>
   agua: { name: 'Pausa', emoji: '💧', color: '#4cc9f0' },
 }
 
-const cards = (kind: Kind, level: Level, n: 1 | 2 | 3, texts: string[], rounds?: number): Card[] =>
-  texts.map((text) => ({
+const cards = (kind: Kind, level: Level, n: 1 | 2 | 3, texts: (string | [string, HelpId])[], rounds?: number): Card[] =>
+  texts.map((t) => (typeof t === 'string' ? ([t] as const) : t)).map(([text, help]) => ({
     kind,
     level,
     n,
     rounds,
+    help,
     text,
     min: kind === 'votacion' || text.includes('{c}') ? 3 : 2,
   }))
@@ -57,14 +62,14 @@ export const CARDS: readonly Card[] = [
   // Tranquilo
   ...cards('reto', 1, 1, [
     '{a}, imita a {b} hasta que alguien adivine quién es. Si nadie adivina, {tomas}.',
-    '{a}, cuenta un chiste. Si nadie se ríe, {tomas}.',
-    '{a}, di un trabalenguas tres veces seguidas. Si te trabas, {tomas}.',
-    '{a}, canta el coro de una canción que elija {b}, o {tomas}.',
+    ['{a}, cuenta un chiste. Si nadie se ríe, {tomas}.', 'chistes'],
+    ['{a}, di un trabalenguas tres veces seguidas. Si te trabas, {tomas}.', 'trabalenguas'],
+    ['{a}, canta el coro de una canción que elija {b}, o {tomas}.', 'canciones'],
     '{a}, baila 15 segundos sin música, o {tomas}.',
     '{a}, haz la mejor pose de modelo y quédate así hasta la siguiente carta. Si te mueves, {tomas}.',
-    '{a}, nombra 5 países con la letra C en 10 segundos. Si no llegas, {tomas}.',
-    '{a}, haz un sonido de animal. Si {b} no lo adivina, {tomas}.',
-    '{a}, di el abecedario al revés desde la J. Si te equivocas, {tomas}.',
+    ['{a}, nombra 5 países con la letra C en 10 segundos. Si no llegas, {tomas}.', 'paisesC'],
+    ['{a}, haz un sonido de animal. Si {b} no lo adivina, {tomas}.', 'animales'],
+    ['{a}, di el abecedario al revés desde la J. Si te equivocas, {tomas}.', 'abecedario'],
     '{a}, mantente en un pie 20 segundos con los ojos cerrados, o {tomas}.',
   ]),
   ...cards('duelo', 1, 1, [
@@ -122,16 +127,16 @@ export const CARDS: readonly Card[] = [
     '{a}, deja que {b} te peine como quiera y quédate así el resto del juego, o {tomas}.',
     '{a}, manda un audio cantando «Feliz cumpleaños» a tu último chat, o {tomas}.',
     '{a}, baila con {b} una canción lenta durante 20 segundos. Si alguno se niega, {toma}.',
-    '{a}, haz un comercial de 20 segundos para vender un objeto que elija {b}, o {tomas}.',
+    ['{a}, haz un comercial de 20 segundos para vender un objeto que elija {b}, o {tomas}.', 'objetos'],
     '{a}, muestra la última foto de tu galería, o {tomas}.',
     '{a}, actúa como el novio o la novia celosa de {b} por un minuto, o {tomas}.',
-    '{a}, haz una declaración de amor a un mueble, o {tomas}.',
+    ['{a}, haz una declaración de amor a un mueble, o {tomas}.', 'muebles'],
     '{a}, narra lo que hace el grupo como partido de fútbol por 30 segundos, o {tomas}.',
   ]),
   ...cards('duelo', 2, 2, [
     '{a} contra {b}: batalla de baile de 20 segundos. El grupo elige; quien pierda, {toma}.',
-    '{a} contra {b}: batalla de rap de dos versos cada uno. Quien pierda, {toma}.',
-    '{a} contra {b}: insúltense con palabras inventadas. Quien se ría primero, {toma}.',
+    ['{a} contra {b}: batalla de rap de dos versos cada uno. Quien pierda, {toma}.', 'rap'],
+    ['{a} contra {b}: insúltense con palabras inventadas. Quien se ría primero, {toma}.', 'insultos'],
     '{a}, {b} y {c}: digan títulos de reguetón por turnos. Quien falle, {toma}.',
     '{a} contra {b}: el primero en traer algo rojo gana. El otro, {toma}.',
   ]),
@@ -174,16 +179,16 @@ export const CARDS: readonly Card[] = [
 
   // Picante
   ...cards('reto', 3, 2, [
-    '{a}, susurra al oído de {b} tu mejor frase para coquetear, o {tomas}.',
+    ['{a}, susurra al oído de {b} tu mejor frase para coquetear, o {tomas}.', 'piropos'],
     '{a}, muestra la última persona que buscaste en redes, o {tomas}.',
     '{a}, da un beso en la mejilla a {b} si está de acuerdo, o {tomas}.',
-    '{a}, coquetea con {b} durante 30 segundos sin reírte, o {tomas}.',
+    ['{a}, coquetea con {b} durante 30 segundos sin reírte, o {tomas}.', 'piropos'],
     '{a}, haz tu baile más sensual por 15 segundos, o {tomas}.',
     '{a}, escribe «te extraño» a alguien que elija {b}, o {tomas}.',
   ]),
   ...cards('duelo', 3, 2, [
     '{a} contra {b}: mírense a los ojos a 10 centímetros. Quien aparte la mirada, {toma}.',
-    '{a} contra {b}: digan piropos por turnos. Quien se quede sin ideas, {toma}.',
+    ['{a} contra {b}: digan piropos por turnos. Quien se quede sin ideas, {toma}.', 'piropos'],
   ]),
   ...vota(3, 2, [
     'besa mejor',

@@ -3,6 +3,7 @@ import { Deck } from './deck'
 import { TiltDetector, screenTilt, uprightRotation, upVector } from './tilt'
 import { PreviaGame, renderCard } from './previa'
 import { CARDS, WATER } from '../data/previa'
+import { HELPS, helpFor } from '../data/ayudas'
 import { CATEGORIES } from '../data/charadas'
 
 describe('Deck', () => {
@@ -77,6 +78,24 @@ describe('contenido', () => {
 
   it('un nombre con llaves no se reemplaza', () => {
     expect(renderCard({ ...WATER, text: '{a} y {b}' }, 'puntos', { a: '{b}', b: 'Luis' })).toBe('{b} y Luis')
+  })
+})
+
+describe('ayudas', () => {
+  it('toda carta que pide un trabalenguas, un chiste o un piropo lo trae', () => {
+    const need = CARDS.filter((c) => /di un trabalenguas|cuenta un chiste|canta el coro|digan piropos/.test(c.text))
+    expect(need).toHaveLength(4)
+    need.forEach((c) => expect(c.help, c.text).toBe(helpFor(c.text)))
+    for (const h of Object.values(HELPS)) expect(new Set(h.items).size).toBe(h.items.length)
+  })
+
+  it('reconoce los retos de la ruleta y los escritos a mano', () => {
+    expect(helpFor('Di un trabalenguas 3 veces')).toBe('trabalenguas')
+    expect(helpFor('Cuenta tu chiste más malo')).toBe('chistes')
+    expect(helpFor('🔥 Manda un audio cantando')).toBe('canciones')
+    expect(helpFor('Imita a un animal')).toBe('animales')
+    expect(helpFor('¿Tu canción de la ducha?')).toBeNull()
+    expect(helpFor('Haz 10 sentadillas')).toBeNull()
   })
 })
 

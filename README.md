@@ -16,7 +16,7 @@ Web para hacer sorteos y jugar en grupo, en español, gratis y sin anuncios.
 | 🎭 **Charadas** | El celular en la frente: inclínalo hacia abajo si acertaste o hacia arriba para pasar. 10 categorías o tus palabras, con marcador por jugador o por equipos. Sin sensor se juega tocando la pantalla. |
 | 🍻 **La Previa** | Cartas con retos, duelos, votaciones, «yo nunca» y reglas, con los nombres del grupo. Tres niveles, con tragos (+18) o sin alcohol, por puntos. |
 
-Las herramientas están en dos secciones, **Sorteos** y **Juegos** (Charadas, La Previa y Retos). Los juegos comparten la lista de jugadores; sus palabras y cartas están en `src/data/`.
+Las herramientas están en dos secciones, **Sorteos** y **Juegos** (Charadas, La Previa y Retos). Los juegos comparten la lista de jugadores; sus palabras y cartas están en `src/data/`. Los retos que piden un trabalenguas, un chiste, una canción o algo parecido traen uno ya escrito (`src/data/ayudas.ts`).
 
 Además:
 

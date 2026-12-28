@@ -1,3 +1,4 @@
+import { helpFor } from '../data/ayudas'
 import type { Tool } from './types'
 import { mountWheelTool, type Pack } from './wheelTool'
 
@@ -86,5 +87,6 @@ export const retos: Tool = {
       autoRemoveLabel: 'Que no se repitan los retos',
       packs: PACKS,
       players: true,
+      helpFor,
     }),
 }

@@ -1,6 +1,7 @@
 import { h } from '../ui/dom'
 import { Wheel } from '../ui/wheel'
 import { listEditor } from '../ui/listEditor'
+import { helpBox } from '../ui/helpBox'
 import { playersCard } from '../ui/players'
 import { History } from '../ui/history'
 import { chip, labeled, segmented, toggle } from '../ui/controls'
@@ -13,6 +14,7 @@ import { load, save } from '../lib/storage'
 import { nameKey, restoreNames } from '../lib/list'
 import { ALPHABET, letterRange } from '../lib/letters'
 import { pick, randomFloat, randomInt } from '../lib/random'
+import type { HelpId } from '../data/ayudas'
 import type { ToolHandle } from './types'
 
 export interface Pack {
@@ -36,6 +38,8 @@ export interface WheelToolConfig {
   letters?: boolean
   /** Lista opcional de jugadores: también se sortea a quién le toca. */
   players?: boolean
+  /** Material para cumplir lo que salga (un trabalenguas, un chiste…). */
+  helpFor?: (item: string) => HelpId | null
 }
 
 type Duration = 'corta' | 'normal' | 'larga'
@@ -225,7 +229,9 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
     const again = finished
       ? { label: '↩️ Volver a poner a todos', primary: true, onClick: restore }
       : { label: 'Girar otra vez', primary: true, onClick: () => void spin() }
+    const help = cfg.helpFor?.(winner)
     showResult({
+      extra: help ? helpBox(help) : null,
       emoji: cfg.emoji,
       kicker: player ? `Le toca a ${player}` : cfg.kicker,
       title: winner,
