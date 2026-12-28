@@ -3,9 +3,9 @@
  * {a} = a quien le toca, {b} y {c} = otros jugadores al azar.
  * {toma}, {tomas}, {toman} y {reparte} se escriben con la cantidad de la carta (tragos o puntos).
  */
-import type { HelpId } from './ayudas'
+import { helpFor, type HelpId } from './ayudas'
 
-export type Kind = 'reto' | 'duelo' | 'votacion' | 'nunca' | 'pregunta' | 'regla' | 'suerte' | 'agua'
+export type Kind = 'reto' | 'duelo' | 'votacion' | 'nunca' | 'pregunta' | 'regla' | 'suerte' | 'agua' | 'propia' | 'fiesta'
 export type Level = 1 | 2 | 3
 
 export interface Card {
@@ -30,6 +30,8 @@ export const KINDS: Record<Kind, { name: string; emoji: string; color: string }>
   pregunta: { name: 'Pregunta', emoji: '💬', color: '#06d6a0' },
   regla: { name: 'Regla nueva', emoji: '📜', color: '#ff8c42' },
   suerte: { name: 'Suerte', emoji: '🍀', color: '#4cc9f0' },
+  propia: { name: 'De ustedes', emoji: '✍️', color: '#f72585' },
+  fiesta: { name: 'Año Nuevo', emoji: '🎆', color: '#6d4aff' },
   agua: { name: 'Pausa', emoji: '💧', color: '#4cc9f0' },
 }
 
@@ -537,6 +539,50 @@ export const CARDS: readonly Card[] = [
     'Quienes se hayan enamorado de un amigo o una amiga, {toman}.',
   ]),
 ]
+
+/** Paquete opcional: se mezcla con las demás cartas en cualquier nivel. */
+export const NEW_YEAR: readonly Card[] = cards('fiesta', 1, 1, [
+  '{a}, di tres propósitos para el año nuevo. Si {b} no te cree alguno, {tomas}.',
+  '{a}, ¿qué propósito de este año no cumpliste? Confiésalo o {tomas}.',
+  '{a}, haz una cuenta regresiva del 10 al 1 como presentador de televisión, o {tomas}.',
+  '{a}, da un brindis de 20 segundos por el año que se va, o {tomas}.',
+  '{a}, cuenta lo mejor que te pasó este año, o {tomas}.',
+  '{a}, cuenta tu peor vergüenza de este año, o {tomas}.',
+  '{a}, da la vuelta al lugar con una maleta o una mochila para atraer viajes, o {tomas}.',
+  '{a}, haz una predicción para el próximo año de {b}, o {tomas}.',
+  '{a}, imita los fuegos artificiales con sonido y movimientos, o {tomas}.',
+  '{a}, abraza a tres personas y deséales algo distinto a cada una, o {tomas}.',
+  '{a}, resume tu año en tres palabras, o {tomas}.',
+  '{a}, manda ahora un mensaje de feliz año a alguien que no saludas hace tiempo, o {tomas}.',
+  '{a}, agradece a {b} por algo que hizo este año, o {tomas}.',
+  '{a}, di cuál fue tu peor compra del año, o {tomas}.',
+  '{a}, ¿qué dejarías en este año para siempre? Responde o {tomas}.',
+  '{a} contra {b}: digan propósitos que nadie cumple, por turnos. Quien se quede sin ideas, {toma}.',
+  '{a} contra {b}: digan cosas que pasaron este año, por turnos. Quien falle, {toma}.',
+  '{a} contra {b}: el mejor abrazo de medianoche al aire. El grupo elige; quien pierda, {toma}.',
+  'Quienes lleven algo amarillo se salvan. Los demás, {toman}.',
+  'Quienes hayan empezado una dieta en enero y la dejaran en febrero, {toman}.',
+  'Quien haya viajado más este año, {reparte}.',
+  'Quien haya cambiado de trabajo o de carrera este año, {reparte}.',
+  'Quienes se hayan enamorado este año, {toman}.',
+  'Quienes hayan pagado el gimnasio sin ir, {toman}.',
+  'Todos digan a la vez su deseo para el próximo año. Si dos coinciden, se salvan; los demás, {toman}.',
+  'El último en gritar «¡feliz año!», {toma}.',
+  'Yo nunca he recibido el año dormido. Quien sí lo haya hecho, {toma}.',
+  'Yo nunca he pasado el Año Nuevo lejos de mi familia. Quien sí lo haya hecho, {toma}.',
+  'Yo nunca he llorado a medianoche en Año Nuevo. Quien sí lo haya hecho, {toma}.',
+  'Yo nunca he comido las doce uvas a tiempo. Quien sí lo haya hecho, {reparte}.',
+])
+
+/** Carta escrita por el grupo: JUGADOR es a quien le toca y OTRO, otra persona al azar. */
+export const customCard = (text: string): Card => ({
+  kind: 'propia',
+  level: 1,
+  n: 1,
+  min: 2,
+  text: text.replace(/\bJUGADOR\b/g, '{a}').replace(/\bOTRO\b/g, '{b}'),
+  help: helpFor(text) ?? undefined,
+})
 
 export const FINAL_DARES: readonly string[] = [
   'Baila una canción entera elegida por el grupo.',

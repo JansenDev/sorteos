@@ -54,6 +54,7 @@ export function openGameScreen(o: { label: string; landscape?: boolean; onExit: 
       body.className = `game-body ${className}`
       body.replaceChildren()
       append(body, children)
+      body.scrollTop = 0
     },
     tone(color, ink) {
       el.style.background = color ?? ''

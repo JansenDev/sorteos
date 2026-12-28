@@ -22,19 +22,21 @@ export interface Rule {
   left: number
 }
 
-/** Cambia las marcas de la carta por nombres y cantidades, según se juegue con tragos o con puntos. */
-export function renderCard(card: Card, mode: Mode, names: { a?: string; b?: string; c?: string }): string {
+/** Cambia las marcas del texto por nombres y cantidades, según se juegue con tragos o con puntos. */
+export function fillText(text: string, mode: Mode, n: number, names: { a?: string; b?: string; c?: string }): string {
   const drinks = mode === 'tragos'
-  const amount = `${card.n} ${drinks ? 'trago' : 'punto'}${card.n === 1 ? '' : 's'}`
+  const amount = `${n} ${drinks ? 'trago' : 'punto'}${n === 1 ? '' : 's'}`
   const verbs: Record<string, string> = drinks
     ? { toma: 'toma', tomas: 'tomas', toman: 'toman', reparte: 'reparte' }
     : { toma: 'suma', tomas: 'sumas', toman: 'suman', reparte: 'reparte' }
   // En una sola pasada: un nombre escrito como «{b}» no se vuelve a reemplazar.
-  return card.text.replace(/\{(\w+)\}/g, (all, key: string) => {
-    if (key in verbs) return `${verbs[key]} ${amount}`
+  return text.replace(/\{(\w+)\}/g, (all, key: string) => {
+    if (Object.hasOwn(verbs, key)) return `${verbs[key]} ${amount}`
     return names[key as 'a' | 'b' | 'c'] ?? all
   })
 }
+
+export const renderCard = (card: Card, mode: Mode, names: { a?: string; b?: string; c?: string }): string => fillText(card.text, mode, card.n, names)
 
 const WATER_EVERY = 10
 
@@ -51,6 +53,9 @@ export class PreviaGame {
   private readonly score: Map<string, number>
   private readonly own: Deck<Card>
   private readonly milder: Deck<Card> | null
+  /** Cartas del grupo que faltan salir: cada una sale una vez por partida, hasta la mitad de las cartas. */
+  private readonly custom: Card[]
+  private readonly theme: Deck<Card> | null
 
   constructor(
     players: readonly string[],
@@ -61,6 +66,7 @@ export class PreviaGame {
     withRules = true,
     /** Cartas que ya salieron en otras partidas: se evitan hasta que no queden nuevas. */
     seen: Set<Card> = new Set(),
+    extra: { custom?: readonly Card[]; theme?: readonly Card[] } = {},
   ) {
     if (players.length < 2) throw new RangeError('Hacen falta al menos 2 jugadores')
     this.players = shuffle(players)
@@ -68,6 +74,8 @@ export class PreviaGame {
     const usable = CARDS.filter((c) => c.min <= players.length && (withRules || c.kind !== 'regla'))
     this.own = new Deck(usable.filter((c) => c.level === level), seen)
     this.milder = level > 1 ? new Deck(usable.filter((c) => c.level < level), seen) : null
+    this.custom = shuffle(extra.custom ?? []).slice(0, Math.floor(total / 2))
+    this.theme = extra.theme?.length ? new Deck(extra.theme, seen) : null
     this.deal(false)
   }
 
@@ -118,11 +126,18 @@ export class PreviaGame {
     return [...this.score].map(([name, points]) => ({ name, points })).sort((x, y) => y.points - x.points)
   }
 
+  private pickCard(): Card {
+    // Las del grupo se reparten a lo largo de la partida: salen todas antes de terminar.
+    if (this.custom.length && randomInt(Math.max(1, this.total - this.played)) < this.custom.length) return this.custom.pop()!
+    if (this.theme && randomInt(10) < 4) return this.theme.draw()
+    // 6 de cada 10 cartas son del nivel elegido; el resto, de los más suaves.
+    return this.milder && randomInt(10) >= 6 ? this.milder.draw() : this.own.draw()
+  }
+
   private deal(allowWater: boolean): void {
     this.marked.clear()
     const water = allowWater && this.mode === 'tragos' && this.played % WATER_EVERY === 0
-    // 6 de cada 10 cartas son del nivel elegido; el resto, de los más suaves.
-    const card = water ? WATER : this.milder && randomInt(10) >= 6 ? this.milder.draw() : this.own.draw()
+    const card = water ? WATER : this.pickCard()
     const a = this.players[this.turn % this.players.length]
     const [b, c] = shuffle(this.players.filter((p) => p !== a))
     this.current = {

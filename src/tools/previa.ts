@@ -3,15 +3,19 @@ import { helpBox } from '../ui/helpBox'
 import { playersCard } from '../ui/players'
 import { group, segmented, toggle } from '../ui/controls'
 import { openGameScreen, vibrate, type GameScreen } from '../ui/gameScreen'
-import { showResult } from '../ui/dialog'
+import { DRINKS_NOTICE, adultsOnly } from '../ui/adults'
+import { listEditor } from '../ui/listEditor'
+import { timerBox } from '../ui/timerBox'
 import { fanfare, pop, skipped } from '../ui/sound'
 import { confetti } from '../ui/confetti'
 import { toast } from '../ui/toast'
 import { load, save } from '../lib/storage'
+import { seenStore } from '../lib/seen'
+import { secondsIn } from '../lib/seconds'
 import { pick } from '../lib/random'
 import { inkFor } from '../lib/colors'
 import { PreviaGame, type Mode, type Rule } from '../lib/previa'
-import { CARDS, FINAL_DARES, KINDS, type Card, type Level } from '../data/previa'
+import { CARDS, FINAL_DARES, KINDS, NEW_YEAR, customCard, type Card, type Level } from '../data/previa'
 import { helpFor } from '../data/ayudas'
 import type { Tool } from './types'
 
@@ -59,16 +63,16 @@ export const previa: Tool = {
   emoji: '🍻',
   title: 'La Previa',
   description: 'Cartas con retos, duelos, votaciones y reglas para todo el grupo, con los nombres de ustedes. Con tragos o sin alcohol.',
-  mount(root) {
-    const defaults = { mode: 'puntos' as Mode, level: 1 as Level, total: 30, rules: true }
+  mount(root, params) {
+    const defaults = { mode: 'puntos' as Mode, level: 1 as Level, total: 30, rules: true, newYear: false }
     // Quien ya jugó tiene ajustes guardados sin las opciones nuevas.
     const s = { ...defaults, ...load<Partial<typeof defaults>>('previa.ajustes', {}) }
     const persist = () => save('previa.ajustes', s)
     let screen: GameScreen | null = null
     // Las cartas vistas se guardan entre partidas para que salgan primero las nuevas.
-    const seenTexts = new Set(load<string[]>('previa.vistas', []))
-    const seen = new Set<Card>(CARDS.filter((c) => seenTexts.has(c.text)))
-    const newGame = (names: readonly string[]) => (game = new PreviaGame(names, s.mode, s.level, s.total, s.rules, seen))
+    const store = seenStore('previa.vistas')
+    const seen = new Set<Card>([...CARDS, ...NEW_YEAR].filter((c) => store.set.has(c.text)))
+    const newGame = (names: readonly string[]) => (game = new PreviaGame(names, s.mode, s.level, s.total, s.rules, seen, { custom: mine.items().map(customCard), theme: s.newYear ? NEW_YEAR : [] }))
 
     const rulesTip = h('li', null, h('span', { 'aria-hidden': 'true' }, '📜'), 'Las cartas de «Regla nueva» siguen valiendo mientras salen otras cartas.')
     const rulesHelp = h('div', { class: 'rules-help' })
@@ -90,6 +94,15 @@ export const previa: Tool = {
       resumeBtn,
     )
     const players = playersCard('👥 Jugadores', 'Uno por línea, mínimo 2 (con 3 o más hay votaciones). Es la misma lista de los demás juegos.', () => sync())
+    const mine = listEditor({
+      route: 'previa',
+      storageKey: 'previa.lista',
+      label: '✍️ Sus propias cartas',
+      placeholder: 'Una carta por línea\nJUGADOR imita a OTRO\nJUGADOR baila 20 segundos\n…',
+      defaults: [],
+      noun: ['carta', 'cartas'],
+      params,
+    })
     const mode = segmented<Mode>(
       'Cómo se juega',
       [
@@ -141,6 +154,13 @@ export const previa: Tool = {
             ),
             group('Nivel', level.el, levelHint),
             group('Duración', total.el),
+            toggle('🎆 Especial Año Nuevo', s.newYear, (v) => ((s.newYear = v), persist()), `Mezcla ${NEW_YEAR.length} cartas de fin de año con las demás.`),
+          ),
+          h(
+            'div',
+            { class: 'stack' },
+            mine.el,
+            h('p', { class: 'hint' }, 'Se mezclan en la próxima partida. Escribe JUGADOR para que salga el nombre de quien tiene el turno y OTRO para alguien al azar. Salen todas, hasta llenar la mitad de la partida.'),
           ),
         ),
       ),
@@ -170,17 +190,8 @@ export const previa: Tool = {
         newGame(names)
         open()
       }
-      if ((s.mode === 'puntos' && s.level < 3) || load('previa.adultos', false)) return deal()
-      showResult({
-        emoji: '🔞',
-        kicker: 'Antes de empezar',
-        title: 'Solo para mayores de 18',
-        detail:
-          s.mode === 'tragos'
-            ? 'Tomen con calma, coman algo y no manejen después. Cualquiera puede saltar una carta o jugar con agua.'
-            : 'Este nivel tiene preguntas y retos para adultos. Cualquiera puede saltar una carta.',
-        actions: [{ label: 'Volver' }, { label: 'Todos somos mayores de 18', primary: true, onClick: () => (save('previa.adultos', true), deal()) }],
-      })
+      if (s.mode === 'puntos' && s.level < 3) return deal()
+      adultsOnly(s.mode === 'tragos' ? DRINKS_NOTICE : 'Este nivel tiene preguntas y retos para adultos. Cualquiera puede saltar una carta.', deal)
     }
 
     function open() {
@@ -199,10 +210,13 @@ export const previa: Tool = {
     function paint() {
       if (!screen || !game) return
       const g = game
-      save('previa.vistas', [...seen].map((c) => c.text))
+      store.set.clear()
+      seen.forEach((c) => store.set.add(c.text))
+      store.save()
       const dealt = g.current
       if (!dealt) return paintEnd(g)
       const kind = KINDS[dealt.card.kind]
+      const seconds = secondsIn(dealt.text)
       const next = h('button', { type: 'button', class: 'btn btn-xl game-next', onclick: () => (g.next(), pop(), vibrate(20), paint()) }, 'Siguiente')
       screen.tone(kind.color, inkFor(kind.color))
       screen.show(
@@ -221,6 +235,7 @@ export const previa: Tool = {
               h('p', { class: 'help-title' }, `📌 Al tocar «Siguiente» queda activa durante ${g.ruleLength(dealt.card.rounds)} cartas`),
               h('p', null, 'Vale para todos mientras siguen jugando las demás cartas. La verán abajo para no olvidarla.'),
             ),
+          seconds && timerBox(seconds),
           dealt.card.help && helpBox(dealt.card.help, dealt.help!, (text) => (dealt.help = text)),
         ),
         g.rules.length > 0 &&

@@ -14,6 +14,10 @@ import { equipos } from './tools/equipos'
 import { retos } from './tools/retos'
 import { charadas } from './tools/charadas'
 import { previa } from './tools/previa'
+import { impostor } from './tools/impostor'
+import { bomba } from './tools/bomba'
+import { prefieres } from './tools/prefieres'
+import { copas } from './tools/copas'
 
 interface Section {
   name: string
@@ -24,7 +28,7 @@ interface Section {
 }
 const SECTIONS: Section[] = [
   { name: 'Sorteos', emoji: '🎡', tools: [ruleta, dados, moneda, numero, tombola, equipos], last: ruleta.id },
-  { name: 'Juegos', emoji: '🎮', tools: [charadas, previa, retos], last: charadas.id },
+  { name: 'Juegos', emoji: '🎮', tools: [charadas, previa, impostor, bomba, prefieres, copas, retos], last: charadas.id },
 ]
 
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><g transform="translate(32 35)"><circle r="21" fill="#fff"/><path d="M0 0 L0 -18 A18 18 0 0 1 18 0 Z" fill="#ffc233"/><path d="M0 0 L18 0 A18 18 0 0 1 0 18 Z" fill="#06d6a0"/><path d="M0 0 L0 18 A18 18 0 0 1 -18 0 Z" fill="#4361ee"/><path d="M0 0 L-18 0 A18 18 0 0 1 0 -18 Z" fill="#ff4d6d"/><circle r="5" fill="#1c1838"/></g><path d="M32 6 L38 16 L26 16 Z" fill="#1c1838"/></svg>`

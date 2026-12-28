@@ -1,6 +1,7 @@
 import { h } from '../ui/dom'
 import { Wheel } from '../ui/wheel'
 import { listEditor } from '../ui/listEditor'
+import { timerBox } from '../ui/timerBox'
 import { helpBox } from '../ui/helpBox'
 import { playersCard } from '../ui/players'
 import { History } from '../ui/history'
@@ -13,6 +14,7 @@ import { reducedMotion } from '../ui/motion'
 import { load, save } from '../lib/storage'
 import { nameKey, restoreNames } from '../lib/list'
 import { ALPHABET, letterRange } from '../lib/letters'
+import { secondsIn } from '../lib/seconds'
 import { pick, randomFloat, randomInt } from '../lib/random'
 import type { HelpId } from '../data/ayudas'
 import type { ToolHandle } from './types'
@@ -230,8 +232,9 @@ export function mountWheelTool(root: HTMLElement, params: URLSearchParams, cfg: 
       ? { label: '↩️ Volver a poner a todos', primary: true, onClick: restore }
       : { label: 'Girar otra vez', primary: true, onClick: () => void spin() }
     const help = cfg.helpFor?.(winner)
+    const seconds = cfg.helpFor && secondsIn(winner)
     showResult({
-      extra: help ? helpBox(help) : null,
+      extra: help || seconds ? h('div', { class: 'result-extra' }, seconds && timerBox(seconds), help && helpBox(help)) : null,
       emoji: cfg.emoji,
       kicker: player ? `Le toca a ${player}` : cfg.kicker,
       title: winner,

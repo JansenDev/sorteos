@@ -1601,6 +1601,200 @@ main {
 
 /* ---------- Secciones y juegos ---------- */
 
+.timer-box {
+  display: flex;
+  justify-content: center;
+}
+
+.timer-btn {
+  min-width: 170px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-btn.running {
+  background: #1c1838;
+  border-color: #1c1838;
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+.result-extra {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tally {
+  justify-content: center;
+}
+
+.mark b {
+  margin-left: 7px;
+  opacity: 0.75;
+}
+
+.game-count-down.small {
+  font-size: clamp(3rem, 18cqmin, 6rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.bomb {
+  font-size: clamp(6rem, 34cqmin, 13rem);
+  line-height: 1.1;
+  transition: transform 0.1s;
+}
+
+.bomb.beat {
+  transform: scale(1.12);
+}
+
+.options {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 900px;
+}
+
+@media (min-width: 700px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.option {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border: none;
+  border-radius: 24px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 6cqmin, 2.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.option b {
+  min-width: 58px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 1.2rem;
+}
+
+.option-0 {
+  background: #4361ee;
+}
+
+.option-1 {
+  background: #d81b60;
+}
+
+.option.lost {
+  opacity: 0.45;
+}
+
+.or {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  z-index: 1;
+  background: #fff;
+  color: #1c1838;
+  font-weight: 900;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.game-actions.even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.poker {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 118px;
+  height: 160px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1c1838;
+  font-size: 2.9rem;
+  line-height: 1.1;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+.poker.red {
+  color: #d3203f;
+}
+
+/* En pantallas bajas todo entra sin desplazarse. */
+.copas .game-rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.copas .game-rules li {
+  padding: 5px 10px;
+}
+
+.copas .game-next {
+  flex: none;
+}
+
+@media (max-height: 740px) {
+  .copas {
+    gap: 9px;
+  }
+
+  .copas .game-card {
+    gap: 9px;
+  }
+
+  .copas .poker {
+    width: 80px;
+    height: 104px;
+    font-size: 1.9rem;
+  }
+
+  .copas .game-text {
+    font-size: 1.15rem;
+  }
+
+  .copas .mark {
+    min-height: 34px;
+    padding: 4px 11px;
+  }
+}
+
+.rules-list {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 8px 6px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.rules-list dt {
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.rules-list dd {
+  margin: 0;
+}
+
 .sections {
   display: flex;
   gap: 4px;

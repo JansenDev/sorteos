@@ -8,6 +8,7 @@ import { beep, buzzer, correct, fanfare, pop, skipped } from '../ui/sound'
 import { confetti } from '../ui/confetti'
 import { toast } from '../ui/toast'
 import { load, save } from '../lib/storage'
+import { seenStore } from '../lib/seen'
 import { Deck } from '../lib/deck'
 import { TiltDetector, screenTilt, uprightRotation, type Gesture, type Up } from '../lib/tilt'
 import { CATEGORIES, ofKind, type WordKind } from '../data/charadas'
@@ -41,7 +42,7 @@ export const charadas: Tool = {
     const s = { ...defaults, ...load<Partial<typeof defaults>>('charadas.ajustes', {}) }
     const persist = () => save('charadas.ajustes', s)
     let points = load<Record<string, number>>('charadas.marcador', {})
-    const seen = new Set<string>()
+    const seen = seenStore('charadas.vistas')
     let stopRound: (() => void) | null = null
     let destroyed = false
     let starting = false
@@ -225,6 +226,7 @@ export const charadas: Tool = {
         cancelled = true
         round?.stop()
         screen.close()
+        seen.save()
         stopRound = null
         if (!destroyed) startBtn.focus({ preventScroll: true })
       }
@@ -235,7 +237,7 @@ export const charadas: Tool = {
       if (cancelled) return sensor.stop()
       round = playRound({
         screen,
-        deck: new Deck(words, seen),
+        deck: new Deck(words, seen.set),
         seconds: s.seconds,
         side,
         sensor: sensor.state === 'listo',

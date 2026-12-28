@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { BOMB_TOPICS, DILEMMAS } from '../data/juegos'
+import { CopasGame } from './copas'
+import { ImpostorGame, maxImpostors } from './impostor'
+import { secondsIn } from './seconds'
 import { Deck } from './deck'
 import { TiltDetector, screenTilt, uprightRotation, upVector } from './tilt'
 import { PreviaGame, renderCard } from './previa'
-import { CARDS, WATER, type Card } from '../data/previa'
+import { CARDS, NEW_YEAR, WATER, customCard, type Card } from '../data/previa'
 import { HELPS, helpFor } from '../data/ayudas'
 import { CATEGORIES, isCompound, ofKind } from '../data/charadas'
 
@@ -73,7 +77,7 @@ describe('contenido', () => {
 
   it('las cartas se completan bien en los dos modos', () => {
     expect(new Set(CARDS.map((c) => c.text)).size).toBe(CARDS.length)
-    for (const card of [...CARDS, WATER]) {
+    for (const card of [...CARDS, ...NEW_YEAR, WATER]) {
       for (const mode of ['tragos', 'puntos'] as const) {
         expect(renderCard(card, mode, { a: 'Ana', b: 'Luis', c: 'Eva' })).not.toMatch(/[{}]/)
       }
@@ -81,7 +85,7 @@ describe('contenido', () => {
   })
 
   it('sin alcohol no se menciona beber', () => {
-    for (const card of CARDS) {
+    for (const card of [...CARDS, ...NEW_YEAR]) {
       expect(renderCard(card, 'puntos', { a: 'Ana', b: 'Luis', c: 'Eva' })).not.toMatch(/\btrago|\btom(a|as|an|en)\b|\bbeb(e|en|er)\b/i)
     }
   })
@@ -209,5 +213,103 @@ describe('PreviaGame', () => {
       g.next()
     }
     expect(water).toEqual([10, 20])
+  })
+})
+
+describe('cartas del grupo y de Año Nuevo', () => {
+  it('cada carta propia sale una vez y con los nombres puestos', () => {
+    const custom = ['JUGADOR imita a OTRO', 'Todos bailan', 'JUGADOR canta'].map(customCard)
+    for (let t = 0; t < 30; t++) {
+      const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 30, true, new Set(), { custom })
+      const out: string[] = []
+      while (g.current) {
+        if (g.current.card.kind === 'propia') out.push(g.current.text)
+        g.next()
+      }
+      expect(out).toHaveLength(3)
+      expect(out.join()).not.toMatch(/JUGADOR|OTRO|[{}]/)
+    }
+    expect(custom[2].help).toBe('canciones')
+  })
+
+  it('el paquete de Año Nuevo se mezcla sin quedarse con todo', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 300, true, new Set(), { theme: NEW_YEAR })
+    let n = 0
+    while (g.current) {
+      if (g.current.card.kind === 'fiesta') n++
+      g.next()
+    }
+    expect(n / 300).toBeGreaterThan(0.25)
+    expect(n / 300).toBeLessThan(0.55)
+  })
+})
+
+describe('segundos de un reto', () => {
+  it('los lee del texto', () => {
+    expect(secondsIn('Baila 15 segundos sin música')).toBe(15)
+    expect(secondsIn('No te rías por un minuto')).toBe(60)
+    expect(secondsIn('Sin celular 10 minutos')).toBeNull()
+    expect(secondsIn('Mírense a 10 centímetros')).toBeNull()
+    expect(secondsIn('Aguanta 0 segundos')).toBeNull()
+  })
+})
+
+describe('ImpostorGame', () => {
+  const names = ['Ana', 'Luis', 'Eva', 'Leo', 'Sol']
+  it('el grupo siempre es mayoría', () => {
+    expect([3, 4, 5, 6, 7, 20].map(maxImpostors)).toEqual([1, 1, 2, 2, 3, 3])
+    expect(new ImpostorGame(['Ana', 'Luis', 'Eva'], 'Pan', 'Comida', 3).impostors.size).toBe(1)
+  })
+  it('acusar a un inocente da la victoria a los impostores', () => {
+    const g = new ImpostorGame(names, 'Pan', 'Comida', 2)
+    expect(g.accuse(names.find((n) => !g.impostors.has(n))!)).toBe(false)
+    expect(g.winner).toBe('impostores')
+    expect(g.points()).toHaveLength(2)
+    expect(g.points()[0][1]).toBe(2)
+  })
+  it('hay que atrapar a todos y luego ver si adivinan', () => {
+    for (const right of [true, false]) {
+      const g = new ImpostorGame(names, 'Pan', 'Comida', 2)
+      const [x, y] = [...g.impostors]
+      g.accuse(x)
+      expect([g.lastChance, g.winner]).toEqual([false, null])
+      g.accuse(y)
+      expect([g.lastChance, g.winner]).toEqual([true, null])
+      g.guess(right)
+      expect(g.winner).toBe(right ? 'impostores' : 'grupo')
+      expect(g.points()).toHaveLength(right ? 2 : 3)
+    }
+  })
+})
+
+describe('CopasGame', () => {
+  it('termina en el cuarto rey, sin repetir cartas y por turnos', () => {
+    for (let t = 0; t < 40; t++) {
+      const g = new CopasGame(['Ana', 'Luis', 'Eva'], 'puntos')
+      const seen = [g.current]
+      while (!g.finished) {
+        g.draw()
+        seen.push(g.current)
+        expect(g.active.has(g.current.card.rank)).toBe(false)
+      }
+      expect(new Set(seen.map((c) => c.card.rank + c.card.suit)).size).toBe(seen.length)
+      expect(seen.filter((c) => c.card.rank === 'K')).toHaveLength(4)
+      expect(seen.at(-1)!.text).toContain('Cuarto rey')
+      seen.forEach((c, i) => {
+        expect(c.player).toBe(['Ana', 'Luis', 'Eva'][i % 3])
+        expect(c.text).not.toMatch(/[{}]|trago|\btom(a|as|an)\b/)
+      })
+      const last = g.current
+      g.draw()
+      expect(g.current).toBe(last)
+    }
+  })
+})
+
+describe('contenido de Bomba y ¿Qué prefieres?', () => {
+  it('no se repite y está completo', () => {
+    expect(new Set(BOMB_TOPICS).size).toBe(BOMB_TOPICS.length)
+    expect(new Set(DILEMMAS.map((d) => d.a + d.b)).size).toBe(DILEMMAS.length)
+    DILEMMAS.forEach((d) => expect(d.a && d.b, d.a).toBeTruthy())
   })
 })
