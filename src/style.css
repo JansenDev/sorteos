@@ -2023,6 +2023,14 @@ body.playing .toasts {
   margin-top: 8px;
 }
 
+.rules-details summary {
+  padding: 6px 0;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .rules-help {
   display: grid;
   gap: 8px;

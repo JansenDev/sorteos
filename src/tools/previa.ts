@@ -11,7 +11,7 @@ import { load, save } from '../lib/storage'
 import { pick } from '../lib/random'
 import { inkFor } from '../lib/colors'
 import { PreviaGame, type Mode, type Rule } from '../lib/previa'
-import { FINAL_DARES, KINDS, type Level } from '../data/previa'
+import { CARDS, FINAL_DARES, KINDS, type Card, type Level } from '../data/previa'
 import { helpFor } from '../data/ayudas'
 import type { Tool } from './types'
 
@@ -65,6 +65,10 @@ export const previa: Tool = {
     const s = { ...defaults, ...load<Partial<typeof defaults>>('previa.ajustes', {}) }
     const persist = () => save('previa.ajustes', s)
     let screen: GameScreen | null = null
+    // Las cartas vistas se guardan entre partidas para que salgan primero las nuevas.
+    const seenTexts = new Set(load<string[]>('previa.vistas', []))
+    const seen = new Set<Card>(CARDS.filter((c) => seenTexts.has(c.text)))
+    const newGame = (names: readonly string[]) => (game = new PreviaGame(names, s.mode, s.level, s.total, s.rules, seen))
 
     const rulesTip = h('li', null, h('span', { 'aria-hidden': 'true' }, '📜'), 'Las cartas de «Regla nueva» siguen valiendo mientras salen otras cartas.')
     const rulesHelp = h('div', { class: 'rules-help' })
@@ -129,15 +133,14 @@ export const previa: Tool = {
             { class: 'card stack' },
             h('h2', null, '⚙️ Opciones'),
             group('Cómo se juega', mode.el, modeHint),
+            h(
+              'div',
+              { class: 'group' },
+              toggle('📜 Jugar con reglas', s.rules, (v) => ((s.rules = v), persist(), sync()), 'Cartas que siguen valiendo por varios turnos. Si lo apagas, no sale ninguna.'),
+              h('details', { class: 'rules-details' }, h('summary', null, '¿Cómo se juega con reglas?'), rulesHelp),
+            ),
             group('Nivel', level.el, levelHint),
             group('Duración', total.el),
-          ),
-          h(
-            'section',
-            { class: 'card stack' },
-            h('h2', null, '📜 Reglas activas'),
-            toggle('Jugar con reglas', s.rules, (v) => ((s.rules = v), persist(), sync()), 'Si lo apagas, no sale ninguna carta de regla.'),
-            rulesHelp,
           ),
         ),
       ),
@@ -164,7 +167,7 @@ export const previa: Tool = {
         return toast('Escribe al menos 2 jugadores, uno por línea')
       }
       const deal = () => {
-        game = new PreviaGame(names, s.mode, s.level, s.total, s.rules)
+        newGame(names)
         open()
       }
       if ((s.mode === 'puntos' && s.level < 3) || load('previa.adultos', false)) return deal()
@@ -196,6 +199,7 @@ export const previa: Tool = {
     function paint() {
       if (!screen || !game) return
       const g = game
+      save('previa.vistas', [...seen].map((c) => c.text))
       const dealt = g.current
       if (!dealt) return paintEnd(g)
       const kind = KINDS[dealt.card.kind]
@@ -310,7 +314,7 @@ export const previa: Tool = {
           'div',
           { class: 'game-actions' },
           h('button', { type: 'button', class: 'btn', onclick: close }, 'Salir'),
-          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => ((game = new PreviaGame(g.players, s.mode, s.level, s.total, s.rules)), paint()) }, 'Jugar otra vez'),
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => (newGame(g.players), paint()) }, 'Jugar otra vez'),
         ),
       )
       fanfare()

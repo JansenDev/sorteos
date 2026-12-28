@@ -8,6 +8,7 @@ export interface Help {
 
 export type HelpId =
   | 'trabalenguas' | 'chistes' | 'canciones' | 'animales' | 'acentos' | 'objetos'
+  | 'mimica' | 'prohibidas' | 'adivinanzas' | 'trivia'
   | 'muebles' | 'rap' | 'insultos' | 'piropos' | 'paisesC' | 'abecedario'
 
 export const HELPS: Record<HelpId, Help> = {
@@ -59,6 +60,57 @@ export const HELPS: Record<HelpId, Help> = {
     title: '🐾 Tu animal',
     cover: '👀 Ver en secreto',
     items: ['Gallo', 'Vaca', 'Mono', 'Oveja', 'Pato', 'León', 'Elefante', 'Cerdo', 'Lobo', 'Caballo', 'Rana', 'Búho', 'Serpiente', 'Burro', 'Mosquito', 'Pavo', 'Foca', 'Gato enojado'],
+  },
+  mimica: {
+    title: '🎭 Lo que debes actuar',
+    cover: '👀 Ver en secreto',
+    items: [
+      'Buscar las llaves antes de entrar a casa', 'Cambiar un pañal muy sucio', 'Bailar con una escoba', 'Comer algo muy picante', 'Pelear con un mosquito de noche',
+      'Aprender a manejar', 'Caminar sobre hielo', 'Tomarse una foto perfecta', 'Pasear a un perro enorme', 'Subir a una montaña rusa',
+      'Esconderse de un fantasma', 'Planchar y quemar la camisa', 'Abrir un frasco imposible', 'Pedir matrimonio', 'Correr detrás del bus',
+      'Bañarse con agua helada', 'Armar una carpa con viento', 'Cocinar un huevo que explota', 'Cruzar un puente muy alto', 'Estar en una entrevista de trabajo',
+    ],
+  },
+  prohibidas: {
+    title: '🤐 Tu palabra',
+    cover: '👀 Ver en secreto',
+    items: [
+      'Ascensor', 'Cumpleaños', 'Suegra', 'Semáforo', 'Luna de miel', 'Contraseña', 'Dentista', 'Resaca', 'Paraguas', 'Vacaciones',
+      'Despertador', 'Playa', 'Fantasma', 'Peluquería', 'Navidad', 'Examen', 'Aeropuerto', 'Mudanza', 'Chisme', 'Gimnasio',
+    ],
+  },
+  adivinanzas: {
+    title: '🧩 Adivinanza (solo la ve quien la lee)',
+    cover: '👀 Ver para leerla',
+    items: [
+      'Oro parece, plata no es. ¿Qué es? — Respuesta: el plátano.',
+      'Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera. — Respuesta: la pera.',
+      'Tiene agujas y no pincha, tiene números y no suma. — Respuesta: el reloj.',
+      'Cuanto más le quitas, más grande es. — Respuesta: el agujero.',
+      'Tiene dientes y no come. — Respuesta: el peine.',
+      'Vuelo sin alas y lloro sin ojos. — Respuesta: la nube.',
+      'Tiene ciudades sin casas y ríos sin agua. — Respuesta: el mapa.',
+      'Es tuyo, pero los demás lo usan más que tú. — Respuesta: tu nombre.',
+      'Cuanto más seca, más mojada está. — Respuesta: la toalla.',
+      'Sube y baja sin moverse de su sitio. — Respuesta: la escalera.',
+      'Si me nombras, desaparezco. — Respuesta: el silencio.',
+      'Tiene cuello y no tiene cabeza. — Respuesta: la botella.',
+      'Siempre está delante de ti y nunca lo puedes ver. — Respuesta: el futuro.',
+      'Tiene hojas y no es árbol, tiene lomo y no es caballo. — Respuesta: el libro.',
+    ],
+  },
+  trivia: {
+    title: '🧠 Pregunta (solo la ve quien la lee)',
+    cover: '👀 Ver para leerla',
+    items: [
+      '¿Cuál es el planeta más grande del sistema solar? — Júpiter.', '¿Cuántos huesos tiene un adulto? — 206.', '¿Cuál es el océano más grande? — El Pacífico.',
+      '¿Quién pintó la Mona Lisa? — Leonardo da Vinci.', '¿Cuál es la capital de Australia? — Canberra.', '¿En qué país está Machu Picchu? — Perú.',
+      '¿Cuántos corazones tiene un pulpo? — Tres.', '¿Con cuántos jugadores empieza un equipo de fútbol? — Once.', '¿Quién escribió «Cien años de soledad»? — Gabriel García Márquez.',
+      '¿Cuál es el animal terrestre más rápido? — El guepardo.', '¿Cuál es la capital de Canadá? — Ottawa.', '¿Cuántos lados tiene un hexágono? — Seis.',
+      '¿Qué gas necesitamos para respirar? — Oxígeno.', '¿En qué año llegó el ser humano a la Luna? — 1969.', '¿Cuál es el país más grande del mundo? — Rusia.',
+      '¿De qué país es la pizza? — Italia.', '¿Cuál es el metal cuyo símbolo es Au? — El oro.', '¿Cuántas cuerdas tiene una guitarra clásica? — Seis.',
+      '¿Cuál es la capital de Turquía? — Ankara.', '¿Qué planeta es conocido como el planeta rojo? — Marte.',
+    ],
   },
   acentos: {
     title: '🗣️ Tu acento',

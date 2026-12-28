@@ -59,13 +59,15 @@ export class PreviaGame {
     readonly total: number,
     /** Con cartas de «Regla nueva», que siguen valiendo durante varias cartas. */
     withRules = true,
+    /** Cartas que ya salieron en otras partidas: se evitan hasta que no queden nuevas. */
+    seen: Set<Card> = new Set(),
   ) {
     if (players.length < 2) throw new RangeError('Hacen falta al menos 2 jugadores')
     this.players = shuffle(players)
     this.score = new Map(this.players.map((p) => [p, 0]))
     const usable = CARDS.filter((c) => c.min <= players.length && (withRules || c.kind !== 'regla'))
-    this.own = new Deck(usable.filter((c) => c.level === level))
-    this.milder = level > 1 ? new Deck(usable.filter((c) => c.level < level)) : null
+    this.own = new Deck(usable.filter((c) => c.level === level), seen)
+    this.milder = level > 1 ? new Deck(usable.filter((c) => c.level < level), seen) : null
     this.deal(false)
   }
 
