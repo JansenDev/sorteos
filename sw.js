@@ -1,6 +1,6 @@
 // Generado al compilar: guarda la web para usarla sin internet.
-const CACHE = 'sorteos-8548bdd521b9'
-const FILES = ["./","apple-touch-icon.png","assets/index-B4NB8DMP.js","assets/index-BPOptE4N.css","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","manifest.webmanifest"]
+const CACHE = 'sorteos-791477d13f20'
+const FILES = ["./","apple-touch-icon.png","assets/index-cmnL4pHQ.js","assets/index-zTSlSH4G.css","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","manifest.webmanifest"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()))
