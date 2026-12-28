@@ -1757,6 +1757,12 @@ body.playing {
   overscroll-behavior: none;
 }
 
+/* Jugando, los avisos van arriba para no tapar los botones de la carta. */
+body.playing .toasts {
+  top: max(66px, calc(env(safe-area-inset-top) + 60px));
+  bottom: auto;
+}
+
 .game {
   position: fixed;
   inset: 0;
@@ -1997,6 +2003,47 @@ body.playing {
   padding: 8px 12px;
   border-radius: 12px;
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.game-rules-box {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.game-rules small {
+  opacity: 0.8;
+}
+
+.rule-break {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 8px;
+}
+
+.rules-help {
+  display: grid;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+
+.rules-help h3,
+.rules-help p,
+.rules-help ol {
+  margin: 0;
+}
+
+.rules-help h3 {
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+
+.rules-help ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
 }
 
 .rule-ended {

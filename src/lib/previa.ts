@@ -16,6 +16,8 @@ export interface Dealt {
 
 export interface Rule {
   text: string
+  /** Tragos o puntos para quien la rompa. */
+  n: number
   /** Cartas que le quedan. */
   left: number
 }
@@ -55,11 +57,13 @@ export class PreviaGame {
     readonly mode: Mode,
     level: Level,
     readonly total: number,
+    /** Con cartas de «Regla nueva», que siguen valiendo durante varias cartas. */
+    withRules = true,
   ) {
     if (players.length < 2) throw new RangeError('Hacen falta al menos 2 jugadores')
     this.players = shuffle(players)
     this.score = new Map(this.players.map((p) => [p, 0]))
-    const usable = CARDS.filter((c) => c.min <= players.length)
+    const usable = CARDS.filter((c) => c.min <= players.length && (withRules || c.kind !== 'regla'))
     this.own = new Deck(usable.filter((c) => c.level === level))
     this.milder = level > 1 ? new Deck(usable.filter((c) => c.level < level)) : null
     this.deal(false)
@@ -78,7 +82,7 @@ export class PreviaGame {
     this.rules.forEach((r) => r.left--)
     this.ended = this.rules.filter((r) => r.left <= 0)
     this.rules = this.rules.filter((r) => r.left > 0)
-    if (done.card.rounds) this.rules.push({ text: done.text, left: done.card.rounds * this.players.length })
+    if (done.card.rounds) this.rules.push({ text: done.text, n: done.card.n, left: this.ruleLength(done.card.rounds) })
     if (done.player) this.turn++
     if (this.played >= this.total) {
       this.marked.clear()
@@ -96,6 +100,16 @@ export class PreviaGame {
     if (this.marked.delete(player)) return false
     this.marked.add(player)
     return true
+  }
+
+  /** Suma puntos al momento (por ejemplo, a quien rompió una regla). */
+  add(player: string, points: number): void {
+    this.score.set(player, this.score.get(player)! + points)
+  }
+
+  /** Cuántas cartas dura una regla de [rounds] rondas. */
+  ruleLength(rounds: number): number {
+    return rounds * this.players.length
   }
 
   ranking(): { name: string; points: number }[] {

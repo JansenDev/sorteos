@@ -158,13 +158,31 @@ describe('PreviaGame', () => {
     while (!g.current!.card.rounds) g.skip()
     const text = g.current!.text
     g.next()
-    expect(g.rules[0]).toEqual({ text, left: 4 })
+    expect(g.rules[0]).toEqual({ text, n: 1, left: 4 })
     for (let i = 0; i < 4; i++) {
       while (g.current!.card.rounds) g.skip()
       g.next()
     }
     expect(g.rules).toHaveLength(0)
     expect(g.ended[0].text).toBe(text)
+  })
+
+  it('sin reglas no sale ninguna carta de regla, en ningún nivel', () => {
+    for (const level of [1, 2, 3] as const) {
+      const g = new PreviaGame(['Ana', 'Luis', 'Eva'], 'puntos', level, 200, false)
+      while (g.current) {
+        expect(g.current.card.kind).not.toBe('regla')
+        g.next()
+      }
+      expect(g.rules).toHaveLength(0)
+    }
+  })
+
+  it('quien rompe una regla suma puntos aparte de la carta', () => {
+    const g = new PreviaGame(['Ana', 'Luis'], 'puntos', 1, 5)
+    g.add('Luis', 2)
+    g.skip()
+    expect(g.ranking()[0]).toEqual({ name: 'Luis', points: 2 })
   })
 
   it('pausa de agua cada 10 cartas, solo con tragos', () => {
